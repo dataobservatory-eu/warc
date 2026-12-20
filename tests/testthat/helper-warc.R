@@ -4,9 +4,9 @@
 # WARC serialisation.
 
 create_warc_record <- function(
-    payload,
-    version = "1.1",
-    record_id = "urn:uuid:00000000-0000-4000-8000-000000000001"
+  payload,
+  version = "1.1",
+  record_id = "urn:uuid:00000000-0000-4000-8000-000000000001"
 ) {
   headers <- c(
     paste0("WARC/", version),
@@ -27,11 +27,11 @@ create_warc_record <- function(
 
 
 create_content_record <- function(
-    block,
-    record_type,
-    target_uri,
-    media_type,
-    id = 1L
+  block,
+  record_type,
+  target_uri,
+  media_type,
+  id = 1L
 ) {
   headers <- c(
     "WARC/1.1",
