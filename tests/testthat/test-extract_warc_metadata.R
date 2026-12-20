@@ -1,5 +1,4 @@
 test_that("WARC metadata projections preserve declared information", {
-
   fixture <- tempfile(fileext = ".warc")
   withr::defer(unlink(fixture))
 

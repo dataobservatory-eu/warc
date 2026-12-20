@@ -17,5 +17,9 @@ importFrom(ntriples,
   n_triple,
   n_triples
 )
-importFrom(utils,unzip)
+importFrom(utils,
+  head,
+  tail,
+  unzip
+)
 importFrom(uuid,UUIDgenerate)
