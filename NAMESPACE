@@ -2,6 +2,7 @@
 
 export(extract_wacz)
 export(observe_wacz)
+export(observe_warc)
 export(verify_wacz)
 importFrom(digest,digest)
 importFrom(jsonlite,fromJSON)
