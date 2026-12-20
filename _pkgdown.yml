@@ -1,4 +1,56 @@
-url: ~
+url: https://warc.dataobservatory.eu/
+
 template:
   bootstrap: 5
+  bslib:
+    base_font: {google: "Roboto"}
+    heading_font: {google: "Roboto Slab"}
+    code_font: {google: "JetBrains Mono"}
 
+home:
+  title: WARC
+  description: >
+    Observation, verification and recovery of web archives
+    in R.
+
+navbar:
+  structure:
+    left: [intro, reference, articles, news]
+    right: [github]
+
+authors:
+  Daniel Antal:
+    href: https://reprex.nl/authors/daniel_antal/
+  Reprex:
+    href: https://reprex.nl/
+
+reference:
+
+  - title: Observation
+    desc: >
+      Observe archival containers and their declared
+      documentary structures.
+    contents:
+      - observe_wacz
+      - observe_warc
+
+  - title: Verification
+    desc: >
+      Verify declared archival fixity information.
+    contents:
+      - verify_wacz
+
+  - title: Extraction and recovery
+    desc: >
+      Materialise archival constituents and recover
+      captured web content.
+    contents:
+      - extract_wacz
+      - extract_warc_content
+
+  - title: Archival information
+    desc: >
+      Extract declared archival information following
+      an OAIS-inspired conceptual organisation.
+    contents:
+      - extract_warc_metadata

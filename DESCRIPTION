@@ -1,20 +1,37 @@
 Package: warc
-Title: What the Package Does (One Line, Title Case)
-Version: 0.0.0.9000
+Title: Observation, Verification and Recovery of Web Archives
+Version: 0.1.0
 Authors@R: 
-    person("First", "Last", , "first.last@example.com", role = c("aut", "cre"))
-Description: What the package does (one paragraph).
-License: `use_mit_license()`, `use_gpl3_license()` or friends to pick a
-    license
-Config/roxygen2/version: 8.1.2
+    c(
+      person("Daniel", "Antal", role = c("aut", "cre"),
+             email = "daniel.antal@reprex.nl"),
+      person("Reprex", role = "cph")
+    )
+Description: Provides tools for observing, verifying and recovering
+    Web ARChive (WARC) and Web Archive Collection Zipped (WACZ)
+    archives. Supports archival structure observation, fixity
+    verification, content extraction and provenance documentation.
+    Follows an observation-first methodology informed by the Open
+    Archival Information System (OAIS) reference model, Records in
+    Contexts (RiC) and the Provenance Ontology (PROV-O).
+License: GPL (>= 3)
+URL: https://warc.dataobservatory.eu/,
+    https://github.com/dataobservatory-eu/warc
+BugReports: https://github.com/dataobservatory-eu/warc/issues
 Encoding: UTF-8
 Roxygen: list(markdown = TRUE)
-Suggests: 
-    testthat (>= 3.0.0)
+Config/roxygen2/version: 8.1.2
 Config/testthat/edition: 3
-Imports: 
+Imports:
     digest,
     jsonlite,
-    ntriples (>= 0.1.0)
-Remotes: 
+    ntriples (>= 0.1.0),
+    uuid
+Suggests:
+    knitr,
+    rmarkdown,
+    testthat (>= 3.0.0),
+    withr,
+    zip
+Remotes:
     dataobservatory-eu/ntriples

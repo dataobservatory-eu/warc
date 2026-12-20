@@ -7,33 +7,79 @@
 
 [![REPREX](https://img.shields.io/badge/technology-reprex-4EC0E4.svg)](https://reprex.nl/)
 [![dataobservatory](https://img.shields.io/badge/ecosystem-dataobservatory.eu-3EA135.svg)](https://github.com/dataobservatory-eu/)
+[![Codecov test
+coverage](https://codecov.io/gh/dataobservatory-eu/warc/graph/badge.svg)](https://app.codecov.io/gh/dataobservatory-eu/warc)
+[![R-CMD-check](https://github.com/dataobservatory-eu/warc/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/dataobservatory-eu/warc/actions/workflows/R-CMD-check.yaml)
 <!-- badges: end -->
 
-The goal of `warc` is to provide tools for reading, inspecting,
-validating and extracting the contents of Web ARChive (WARC) files in R,
-supporting reproducible research, digital preservation, documentary
-description and semantic interoperability.
+The `warc` package provides tools for observing, verifying and
+recovering web archives in R, supporting reproducible research, digital
+preservation, documentary description and semantic interoperability.
+
+## Installation
+
+Install the package from
+[GitHub](https://github.com/dataobservatory-eu/warc):
+
+``` r
+# install.packages("pak")
+pak::pak("dataobservatory-eu/warc")
+```
+
+## Getting started
+
+Observe and verify an existing WACZ archive:
+
+``` r
+library(warc)
+
+observation <- observe_wacz("collection.wacz")
+observation$inventory
+
+verification <- verify_wacz("collection.wacz")
+verification$valid
+```
+
+Extract the archival constituents with documented provenance:
+
+``` r
+destination <- extract_wacz(
+  file = "collection.wacz",
+  provenance = TRUE
+)
+```
+
+Observe a WARC archive and recover its captured web content:
+
+``` r
+warc_file <- file.path(destination, "archive", "data.warc.gz")
+
+records <- observe_warc(warc_file)
+
+resources <- extract_warc_content(
+  file = warc_file,
+  destination = "recovered"
+)
+
+head(resources)
+```
+
+Recovered resources are arranged in URI-based directory structures, with
+supplementary visual representations and unsuccessful HTTP responses
+stored separately.
 
 ## Scope
 
 The package focuses on working with existing web archives rather than
-creating them. Its development is guided by the WARC format specified in
-ISO 28500:2017 and the complementary Web Archive Collection Zipped
-(WACZ) specification.
+creating them. It supports:
 
-The package is intended to support:
-
-- Structured observation of archived records and their metadata.
-- Identification of archived resources, record types and record
-  relationships.
-- Structural validation and fixity verification.
-- Extraction of archived content into the local filesystem while
-  preserving its documented provenance.
-- Integration with documentary description, digital preservation and
-  semantic interoperability workflows.
-
-The initial development concentrates on WARC files, with WACZ support to
-be introduced progressively.
+- Observation of WARC and WACZ archival structures.
+- Verification of declared WACZ resource and manifest fixity.
+- Extraction of WACZ constituents with optional provenance.
+- Recovery of captured web content from uncompressed and gzip-compressed
+  WARC archives.
+- Extraction of declared representation, provenance, context, reference,
+  fixity and rights information.
 
 ## Methodological foundations
 
@@ -43,53 +89,48 @@ observations, interpretations and semantic descriptions.
 
 Its methodological foundations draw on the Open Archival Information
 System (OAIS) reference model, Records in Contexts – Foundations of
-Archival Description (RiC-FAD), and the Records in Contexts Ontology
-(RiC-O).
+Archival Description (RiC-FAD), the Records in Contexts Ontology
+(RiC-O), and the W3C Provenance Ontology (PROV-O).
 
-Particular attention is given to preserving the relationships between
-archived records, captured web resources, extracted digital
-instantiations and the activities associated with their creation,
-capture and subsequent reuse.
+Particular attention is given to the relationships between archived
+records, captured web resources, extracted digital instantiations and
+the activities associated with their capture and subsequent reuse.
 
 ## Experimental materials
 
 The companion package
 [warcexamples](https://github.com/dataobservatory-eu/warcexamples)
-provides documented experimental collections and archival fixtures for
-the development, testing and demonstration of web archive processing
-workflows.
+develops documented experimental collections and archival fixtures.
 
-Successive published states of the experimental collections are
-independently captured using Webrecorder tools and deposited in Zenodo
-as versioned research deposits with persistent identifiers.
-
-The initial experimental materials originate from the [Dēliņi
+Development is guided by successive captures of the [Dēliņi
 Collection](https://demo.reprex.nl/collections/delini/), a progressively
 evolving digital collection of photographic records documenting cultural
 heritage objects and archival materials.
 
 ## Related packages
 
-The package is intended to complement the development of interoperable
-documentary workflows using `warcexamples`, `fscontext`, `gitless`,
-`dataset`, `ntriples`, `wikibaser` and Betwixt.
+The package complements interoperable documentary workflows developed
+with:
 
-## Installation
+- [fscontext](https://fscontext.dataobservatory.eu/) — filesystem
+  observation and contextual reconstruction.
+- [Betwixt](https://betwixt.dataobservatory.eu/) — semantic
+  representation and human review.
+- [ntriples](https://github.com/dataobservatory-eu/ntriples) — RDF
+  serialisation.
 
-You can install the development version of `warc` from
-[GitHub](https://github.com/dataobservatory-eu/warc) with:
-
-``` r
-# install.packages("pak")
-pak::pak("dataobservatory-eu/warc")
-```
+It also complements the development of `gitless`, `dataset` and
+`wikibaser`.
 
 ## Development status
 
-The package is under initial development and follows a fixture-driven
-development strategy. Functionality, documentation and unit tests are
-introduced progressively alongside documented experimental archival
-materials.
+Version 0.1.0 provides initial observation, verification and content
+recovery functionality. Development follows a fixture-driven strategy
+using progressively more complex authentic web archives.
+
+Revisit resolution, WARC payload fixity verification, cryptographic
+signature verification and full offline replay remain future development
+objectives.
 
 ## Specifications
 
