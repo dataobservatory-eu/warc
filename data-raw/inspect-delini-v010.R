@@ -26,16 +26,18 @@ if (is.na(package_size) || package_size <= 0) {
 message("[Observe] WACZ size: ", package_size, " bytes.")
 inventory <- utils::unzip(wacz_file, list = TRUE)
 print(inventory)
-required_paths <- c("datapackage.json", "datapackage-digest.json",
-                    "pages/pages.jsonl", "archive/data.warc.gz",
-                    "indexes/index.cdx")
+required_paths <- c(
+  "datapackage.json", "datapackage-digest.json",
+  "pages/pages.jsonl", "archive/data.warc.gz",
+  "indexes/index.cdx"
+)
 if (!all(required_paths %in% inventory$Name)) {
   stop("Expected ZIP members are missing.", call. = FALSE)
 }
 # Restrict extraction to this known fixture layout. This is not a general
 # safe ZIP extractor for arbitrary, potentially hostile archives.
 if (anyDuplicated(inventory$Name) ||
-    !setequal(inventory$Name, required_paths)) {
+  !setequal(inventory$Name, required_paths)) {
   stop("Unexpected or duplicate ZIP members.", call. = FALSE)
 }
 message("[Observe] Found all five expected ZIP members.")
@@ -60,22 +62,24 @@ package_path <- file.path(wacz_dir, "datapackage.json")
 datapackage <- jsonlite::fromJSON(package_path)
 resources <- datapackage$resources
 if (!is.data.frame(resources) ||
-    !all(c("path", "bytes", "hash") %in% names(resources))) {
+  !all(c("path", "bytes", "hash") %in% names(resources))) {
   stop("Missing resource metadata.", call. = FALSE)
 }
-expected_resources <- c("pages/pages.jsonl", "archive/data.warc.gz",
-                        "indexes/index.cdx")
+expected_resources <- c(
+  "pages/pages.jsonl", "archive/data.warc.gz",
+  "indexes/index.cdx"
+)
 if (anyNA(resources$path) || anyDuplicated(resources$path) ||
-    !setequal(resources$path, expected_resources)) {
+  !setequal(resources$path, expected_resources)) {
   stop("Unexpected resource declarations.", call. = FALSE)
 }
 if (!is.numeric(resources$bytes) || anyNA(resources$bytes) ||
-    any(!is.finite(resources$bytes) | resources$bytes < 0 |
-        resources$bytes != floor(resources$bytes))) {
+  any(!is.finite(resources$bytes) | resources$bytes < 0 |
+    resources$bytes != floor(resources$bytes))) {
   stop("Invalid declared resource sizes.", call. = FALSE)
 }
 if (anyNA(resources$hash) ||
-    !all(grepl("^sha256:[0-9a-f]{64}$", resources$hash))) {
+  !all(grepl("^sha256:[0-9a-f]{64}$", resources$hash))) {
   stop("Unsupported or malformed resource digest.", call. = FALSE)
 }
 message("[Observe] Manifest declares ", nrow(resources), " resources.")
@@ -92,15 +96,18 @@ if (!identical(datapackage_digest$path, "datapackage.json")) {
 # reserialised JSON or R objects. Matching hashes do not establish trust.
 
 observed_package_hash <- paste0("sha256:", digest::digest(
-  package_path, algo = "sha256", file = TRUE
+  package_path,
+  algo = "sha256", file = TRUE
 ))
 package_hash_valid <- identical(observed_package_hash, datapackage_digest$hash)
 if (!package_hash_valid) {
   stop("Data Package digest mismatch.", call. = FALSE)
 }
 message("[Verify] Data Package SHA-256 matches.")
-signed_hash_consistent <- identical(datapackage_digest$hash,
-                                    datapackage_digest$signedData$hash)
+signed_hash_consistent <- identical(
+  datapackage_digest$hash,
+  datapackage_digest$signedData$hash
+)
 if (!signed_hash_consistent) {
   stop("Signed hash declaration is missing or inconsistent.", call. = FALSE)
 }
@@ -111,8 +118,10 @@ resources$observed_bytes <- file.size(resource_paths)
 resources$size_valid <- resources$bytes == resources$observed_bytes
 if (!isTRUE(all(resources$size_valid))) {
   stop("Resource size mismatch: ", paste(resources$path[
-    is.na(resources$size_valid) | !resources$size_valid], collapse = ", "),
-    call. = FALSE)
+    is.na(resources$size_valid) | !resources$size_valid
+  ], collapse = ", "),
+  call. = FALSE
+  )
 }
 message("[Verify] All declared resource sizes match.")
 resources$observed_hash <- vapply(resource_paths, function(path) {
@@ -121,8 +130,10 @@ resources$observed_hash <- vapply(resource_paths, function(path) {
 resources$hash_valid <- resources$hash == resources$observed_hash
 if (!isTRUE(all(resources$hash_valid))) {
   stop("Resource digest mismatch: ", paste(resources$path[
-    is.na(resources$hash_valid) | !resources$hash_valid], collapse = ", "),
-    call. = FALSE)
+    is.na(resources$hash_valid) | !resources$hash_valid
+  ], collapse = ", "),
+  call. = FALSE
+  )
 }
 message("[Verify] All ", nrow(resources), " resource SHA-256 digests match.")
 print(resources)
@@ -133,7 +144,8 @@ print(resources)
 # required by this experimental reader. Page metadata is declared evidence.
 
 page_lines <- readLines(file.path(wacz_dir, "pages", "pages.jsonl"),
-                        encoding = "UTF-8", warn = FALSE)
+  encoding = "UTF-8", warn = FALSE
+)
 if (length(page_lines) < 2L) {
   stop("Page inventory is empty or contains metadata only.", call. = FALSE)
 }
@@ -156,7 +168,8 @@ print(pages)
 # Split only the first two fields; do not reconstruct or modify JSON text.
 
 cdx_lines <- readLines(file.path(wacz_dir, "indexes", "index.cdx"),
-                       encoding = "UTF-8", warn = FALSE)
+  encoding = "UTF-8", warn = FALSE
+)
 if (length(cdx_lines) != 88L) {
   stop("Expected 88 CDXJ entries in this fixture.", call. = FALSE)
 }
@@ -172,8 +185,10 @@ cdx <- dplyr::bind_rows(lapply(seq_along(cdx_lines), function(i) {
   entry$timestamp <- parts[3]
   entry
 }))
-required_columns <- c("urlkey", "timestamp", "url", "digest", "mime",
-                      "offset", "length", "recordDigest", "status", "filename")
+required_columns <- c(
+  "urlkey", "timestamp", "url", "digest", "mime",
+  "offset", "length", "recordDigest", "status", "filename"
+)
 if (!all(required_columns %in% names(cdx))) {
   stop("Expected CDXJ columns missing.", call. = FALSE)
 }
@@ -188,30 +203,33 @@ dplyr::glimpse(cdx)
 
 record <- cdx[1, ]
 if (!identical(record$url, base_url) || !identical(record$mime, "text/html") ||
-    !isTRUE(record$status == 200) || !identical(record$filename, "data.warc.gz")) {
+  !isTRUE(record$status == 200) || !identical(record$filename, "data.warc.gz")) {
   stop("First indexed record is not the expected homepage response.", call. = FALSE)
 }
 warc_file <- file.path(wacz_dir, "archive", record$filename)
 if (!is.numeric(record$offset) || !is.numeric(record$length) ||
-    !isTRUE(is.finite(record$offset) && is.finite(record$length) &&
-            record$offset >= 0 && record$length > 0 &&
-            record$offset == floor(record$offset) &&
-            record$length == floor(record$length) &&
-            record$offset + record$length <= file.size(warc_file))) {
+  !isTRUE(is.finite(record$offset) && is.finite(record$length) &&
+    record$offset >= 0 && record$length > 0 &&
+    record$offset == floor(record$offset) &&
+    record$length == floor(record$length) &&
+    record$offset + record$length <= file.size(warc_file))) {
   stop("Invalid indexed byte range.", call. = FALSE)
 }
 con <- file(warc_file, open = "rb")
-compressed_record <- tryCatch({
-  seek(con, where = record$offset, origin = "start")
-  readBin(con, what = "raw", n = record$length)
-}, finally = close(con))
+compressed_record <- tryCatch(
+  {
+    seek(con, where = record$offset, origin = "start")
+    readBin(con, what = "raw", n = record$length)
+  },
+  finally = close(con)
+)
 if (length(compressed_record) != record$length) {
   stop("Short read of compressed WARC record.", call. = FALSE)
 }
 message("[Read] Retrieved ", length(compressed_record), " compressed bytes.")
 record_bytes <- memDecompress(compressed_record, type = "gzip")
 if (length(record_bytes) < 8L ||
-    !identical(rawToChar(record_bytes[1:8]), "WARC/1.1")) {
+  !identical(rawToChar(record_bytes[1:8]), "WARC/1.1")) {
   stop("Expected WARC/1.1 record.", call. = FALSE)
 }
 message("[Read] Decompressed ", length(record_bytes), " WARC bytes.")
@@ -245,17 +263,17 @@ content_length <- as.numeric(content_length_text)
 block_start <- boundary + length(separator)
 block_end <- block_start + content_length - 1
 if (!is.finite(content_length) || content_length <= 0 ||
-    block_end > length(record_bytes)) {
+  block_end > length(record_bytes)) {
   stop("WARC content block is truncated or invalid.", call. = FALSE)
 }
 warc_block <- record_bytes[seq.int(block_start, length.out = content_length)]
 # WARC records end with two CRLF sequences after the content block.
 if (length(record_bytes) != block_end + 4L ||
-    !identical(tail(record_bytes, 4L), separator)) {
+  !identical(tail(record_bytes, 4L), separator)) {
   stop("Unexpected WARC record terminator.", call. = FALSE)
 }
 if (!identical(header_value(header_lines, "WARC-Type"), "response") ||
-    !identical(header_value(header_lines, "WARC-Target-URI"), record$url)) {
+  !identical(header_value(header_lines, "WARC-Target-URI"), record$url)) {
   stop("WARC type or target URI differs from expected response.", call. = FALSE)
 }
 message("[Parse] WARC content block: ", length(warc_block), " bytes.")
@@ -266,7 +284,8 @@ cat(warc_header, "\n")
 # excluding WARC headers and trailing record delimiters.
 
 observed_block_digest <- paste0("sha256:", digest::digest(
-  warc_block, algo = "sha256", serialize = FALSE
+  warc_block,
+  algo = "sha256", serialize = FALSE
 ))
 declared_block_digest <- header_value(header_lines, "WARC-Block-Digest")
 if (!identical(observed_block_digest, declared_block_digest)) {
@@ -286,11 +305,12 @@ if (length(http_boundary) != 1L || http_boundary <= 1L) {
 http_header <- rawToChar(warc_block[seq_len(http_boundary - 1L)])
 http_lines <- strsplit(http_header, "\r\n", fixed = TRUE)[[1]]
 if (!grepl("^HTTP/1\\.1 200( |$)", http_lines[1]) ||
-    !grepl("^text/html($|;)", header_value(http_lines, "Content-Type"))) {
+  !grepl("^text/html($|;)", header_value(http_lines, "Content-Type"))) {
   stop("Unexpected HTTP status or content type.", call. = FALSE)
 }
 if (any(grepl("^(Transfer-Encoding|Content-Encoding):", http_lines,
-              ignore.case = TRUE))) {
+  ignore.case = TRUE
+))) {
   stop("Encoded HTTP message requires additional handling.", call. = FALSE)
 }
 payload_start <- http_boundary + length(separator)
@@ -300,7 +320,7 @@ if (payload_start > length(warc_block)) {
 payload <- warc_block[seq.int(payload_start, length(warc_block))]
 http_length <- header_value(http_lines, "Content-Length")
 if (!grepl("^[0-9]+$", http_length) ||
-    !isTRUE(as.numeric(http_length) == length(payload))) {
+  !isTRUE(as.numeric(http_length) == length(payload))) {
   stop("HTTP payload length mismatch.", call. = FALSE)
 }
 message("[Parse] HTTP payload: ", length(payload), " bytes; length matches.")
@@ -311,7 +331,8 @@ cat(http_header, "\n")
 # Normalise only the algorithm spelling, not the underlying digest value.
 
 observed_payload_digest <- paste0("sha256:", digest::digest(
-  payload, algo = "sha256", serialize = FALSE
+  payload,
+  algo = "sha256", serialize = FALSE
 ))
 declared_payload_digest <- header_value(header_lines, "WARC-Payload-Digest")
 if (!identical(observed_payload_digest, declared_payload_digest)) {
@@ -336,12 +357,15 @@ if (!isTRUE(file.size(html_file) == length(payload))) {
   stop("Recovered file size mismatch.", call. = FALSE)
 }
 recovered_digest <- paste0("sha256:", digest::digest(
-  html_file, algo = "sha256", file = TRUE
+  html_file,
+  algo = "sha256", file = TRUE
 ))
 if (!identical(recovered_digest, declared_payload_digest)) {
   stop("Recovered file digest mismatch.", call. = FALSE)
 }
 message("[Recover] Verified HTML file: ", html_file)
 message("[Complete] All implemented checks passed for the selected response.")
-message("[Scope] Signature, CDXJ recordDigest, remaining records, revisit ",
-        "resolution and full collection recovery have NOT been verified.")
+message(
+  "[Scope] Signature, CDXJ recordDigest, remaining records, revisit ",
+  "resolution and full collection recovery have NOT been verified."
+)
