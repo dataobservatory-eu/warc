@@ -36,10 +36,9 @@ write_extraction_provenance <- function(
   rico <- "https://www.ica.org/standards/RiC/ontology#"
   dct <- "http://purl.org/dc/terms/"
   rdfs <- "http://www.w3.org/2000/01/rdf-schema#"
+  spdx <- "http://spdx.org/rdf/terms#"
 
-  # Assign UTC only when the timestamp has no explicit timezone.
-  # Preserve explicitly supplied timezones and the original instant.
-
+  # Preserve explicit timezones.
   if (!length(attr(started_at, "tzone")) ||
     !nzchar(attr(started_at, "tzone")[1])) {
     attr(started_at, "tzone") <- "UTC"
@@ -50,101 +49,157 @@ write_extraction_provenance <- function(
     attr(completed_at, "tzone") <- "UTC"
   }
 
-  # Identify the source independently of its filesystem location.
-  source_hash <- digest::digest(
-    source,
-    algo = "sha256", file = TRUE
+  source <- normalizePath(source, winslash = "/", mustWork = TRUE)
+  destination <- normalizePath(
+    destination,
+    winslash = "/", mustWork = TRUE
   )
 
-  source_id <- iri(paste0("urn:sha256:", source_hash))
-  activity_id <- iri(activity_id)
+  extracted_files <- normalizePath(
+    extracted_files,
+    winslash = "/", mustWork = TRUE
+  )
 
-  # Document the extraction activity and its source.
+  prefix <- paste0(sub("/$", "", destination), "/")
+
+  if (!all(startsWith(extracted_files, prefix))) {
+    stop("Extracted files must be within destination.", call. = FALSE)
+  }
+
+  relative_paths <- substring(extracted_files, nchar(prefix) + 1L)
+
+  activity_id <- iri(activity_id)
+  source_id <- "_:waczFile"
+
+  record_set <- if (is.null(record_set_id)) {
+    "_:wacz"
+  } else {
+    iri(record_set_id)
+  }
+
+  # Describe an observed digital instantiation.
+  instantiation_triples <- function(id, path, checksum_id) {
+    hash <- digest::digest(path, algo = "sha256", file = TRUE)
+
+    c(
+      n_triple(id, "a", paste0(rico, "Instantiation")),
+      n_triple(id, "a", paste0(prov, "Entity")),
+      n_triple(id, paste0(prov, "atLocation"), path),
+      n_triple(id, paste0(spdx, "checksum"), checksum_id),
+      n_triple(checksum_id, "a", paste0(spdx, "Checksum")),
+      n_triple(
+        checksum_id, paste0(spdx, "algorithm"),
+        paste0(spdx, "checksumAlgorithm_sha256")
+      ),
+      n_triple(checksum_id, paste0(spdx, "checksumValue"), hash)
+    )
+  }
+
+  # Describe the WACZ aggregation and extraction activity.
   triples <- c(
-    n_triple(source_id, "a", paste0(prov, "Entity")),
+    n_triple(record_set, "a", paste0(rico, "RecordSet")),
     n_triple(
-      source_id, paste0(prov, "atLocation"),
-      normalizePath(source, winslash = "/")
+      record_set,
+      paste0(rico, "hasOrHadDigitalInstantiation"),
+      source_id
     ),
+    instantiation_triples(source_id, source, "_:sourceChecksum"),
     n_triple(activity_id, "a", paste0(prov, "Activity")),
     n_triple(activity_id, paste0(prov, "used"), source_id),
     n_triple(activity_id, paste0(prov, "startedAtTime"), started_at),
     n_triple(activity_id, paste0(prov, "endedAtTime"), completed_at)
   )
 
-  # Associate the responsible agent, when explicitly identified.
-  if (!is.null(curator_id)) {
+  if (!is.null(record_set_label)) {
+    triples <- c(
+      triples,
+      n_triple(record_set, paste0(rdfs, "label"), record_set_label)
+    )
+  }
+
+  if (!is.null(record_set_description)) {
     triples <- c(
       triples,
       n_triple(
-        activity_id, paste0(prov, "wasAssociatedWith"),
-        iri(curator_id)
+        record_set, paste0(dct, "description"),
+        record_set_description
       )
     )
   }
 
-  # Describe the optional documentary aggregation.
-  if (!is.null(record_set_id)) {
-    record_set_id <- iri(record_set_id)
+  # Describe the responsible agent.
+  if (!is.null(curator_id)) {
+    curator <- iri(curator_id)
 
     triples <- c(
       triples,
-      n_triple(record_set_id, "a", paste0(rico, "RecordSet"))
+      n_triple(curator, "a", paste0(rico, "Agent")),
+      n_triple(curator, "a", paste0(prov, "Agent")),
+      n_triple(activity_id, paste0(prov, "wasAssociatedWith"), curator)
     )
+  }
 
-    if (!is.null(record_set_label)) {
+  # Describe explicitly identified operational resources.
+  for (context_id in list(storage_id, environment_id)) {
+    if (!is.null(context_id)) {
+      context <- iri(context_id)
+
       triples <- c(
         triples,
-        n_triple(
-          record_set_id, paste0(rdfs, "label"),
-          record_set_label
-        )
-      )
-    }
-
-    if (!is.null(record_set_description)) {
-      triples <- c(
-        triples,
-        n_triple(
-          record_set_id, paste0(dct, "description"),
-          record_set_description
-        )
+        n_triple(context, "a", paste0(prov, "Entity")),
+        n_triple(activity_id, paste0(prov, "used"), context)
       )
     }
   }
 
-  # Identify each materialisation separately, even when two files
-  # contain identical bytes.
+  # Describe the extraction software.
+  triples <- c(
+    triples,
+    n_triple("_:software", "a", paste0(prov, "SoftwareAgent")),
+    n_triple("_:software", paste0(rdfs, "label"), "warc"),
+    n_triple(
+      "_:software", paste0(dct, "hasVersion"),
+      as.character(utils::packageVersion("warc"))
+    ),
+    n_triple(
+      activity_id, paste0(prov, "wasAssociatedWith"), "_:software"
+    )
+  )
+
+  # Describe the extracted documentary resources.
   for (i in seq_along(extracted_files)) {
     path <- extracted_files[i]
+    relative_path <- relative_paths[i]
 
-    resource_id <- iri(paste0(
-      as.character(activity_id), ":resource:", i
-    ))
+    record <- paste0("_:record", i)
+    instantiation <- paste0("_:file", i)
+    checksum <- paste0("_:checksum", i)
 
-    resource_hash <- digest::digest(
-      path,
-      algo = "sha256", file = TRUE
-    )
+    record_class <- if (
+      grepl("\\.warc(\\.gz)?$", relative_path, ignore.case = TRUE)
+    ) {
+      "RecordSet"
+    } else {
+      "Record"
+    }
 
     triples <- c(
       triples,
-      n_triple(resource_id, "a", paste0(prov, "Entity")),
+      n_triple(record, "a", paste0(rico, record_class)),
       n_triple(
-        resource_id, paste0(prov, "wasGeneratedBy"),
-        activity_id
+        record_set, paste0(rico, "includesOrIncluded"), record
       ),
       n_triple(
-        resource_id, paste0(prov, "wasDerivedFrom"),
-        source_id
+        record, paste0(rico, "hasOrHadDigitalInstantiation"),
+        instantiation
+      ),
+      instantiation_triples(instantiation, path, checksum),
+      n_triple(instantiation, paste0(dct, "title"), relative_path),
+      n_triple(
+        instantiation, paste0(prov, "wasGeneratedBy"), activity_id
       ),
       n_triple(
-        resource_id, paste0(dct, "identifier"),
-        paste0("sha256:", resource_hash)
-      ),
-      n_triple(
-        resource_id, paste0(prov, "atLocation"),
-        normalizePath(path, winslash = "/")
+        instantiation, paste0(prov, "wasDerivedFrom"), source_id
       )
     )
   }
