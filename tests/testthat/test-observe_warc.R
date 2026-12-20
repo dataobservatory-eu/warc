@@ -23,13 +23,13 @@ test_that("WARC observation preserves headers and binary record boundaries", {
 
   writeBin(c(first, second), plain)
 
-  writeBin(
-    c(
-      memCompress(first, type = "gzip"),
-      memCompress(second, type = "gzip")
-    ),
-    compressed
-  )
+  con <- gzfile(compressed, open = "wb")
+  writeBin(first, con)
+  close(con)
+
+  con <- gzfile(compressed, open = "ab")
+  writeBin(second, con)
+  close(con)
 
   # Observe both instantiations independently.
 
