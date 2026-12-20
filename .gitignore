@@ -55,3 +55,6 @@ src/*.so
 src/*.dll
 .Rproj.user
 docs
+
+
+/data-raw/delini-v010-recovered/
