@@ -66,6 +66,51 @@ capture or its fidelity to the original web resource.
 For a practical introduction to these operations, see
 [Getting Started with Web Archives](intro.html).
 
+
+## From a website to a web archive
+
+Our example archives are based on the
+[Dēliņi photographic collection](https://demo.reprex.nl/collections/delini/).
+The collection provides a controlled environment for studying
+the preservation and recovery of digital resources published
+on the web.
+
+The minimal example distributed with the `warc` package
+was created from a separate, deliberately simplified
+[website](https://demo.reprex.nl/collections/delini-minimal/).
+
+The website was captured using
+[ArchiveWeb.page](https://archiveweb.page/), an open-source
+web archiving application developed by Webrecorder. There are many
+tools available for web archiving; Webrecorder is very simple to use 
+in a manually curated workflow and can be used as a browswer extension.
+
+We distinguish four objects in this workflow:
+
+- The original digital collection.
+- The web publication representing the collection.
+- The web archive documenting captured representations
+  of that publication.
+- The digital files subsequently recovered from the archive.
+
+These objects have related but distinct identities,
+documentary contexts and provenance.
+
+The more extensive Dēliņi example archives are deposited
+in [Zenodo](https://doi.org/10.5281/zenodo.25466831).
+These deposits have persistent identifiers, whereas the
+minimal example is distributed as part of the R package
+without a separately assigned persistent identifier.
+
+Persistent identification facilitates referencing and
+documentary description but is not a prerequisite for
+observing, verifying or recovering archived content.
+
+The source materials and example preparation workflows
+are maintained in the
+[warcexamples repository](https://github.com/dataobservatory-eu/warcexamples).
+
+
 ## References
 
 ::: {#refs}

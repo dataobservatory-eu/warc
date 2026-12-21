@@ -49,7 +49,38 @@ the underlying archival formats, terminology and methodological
 principles, see
 [Understanding Web Archives](understanding.html).
 
-## References
 
-::: {#refs}
-:::
+## Your first web archive
+
+The `warc` package includes a small example web archive
+that allows you to explore its functionality without
+downloading external resources.
+
+The example captures a small website associated with the
+Dēliņi photographic collection. It contains two HTML pages,
+a stylesheet and a photograph, together with documentary
+and technical information recorded during the capture.
+
+You can list the available example archives with
+`warc_example()`.
+
+```{r example-archives}
+warc_example()
+```
+
+To locate the bundled example on your filesystem:
+
+```{r example-file}
+archive <- warc_example("delini-minimal.wacz")
+basename(archive)
+file.size(archive)
+```
+
+The example is distributed as a WACZ package. You do not
+need to install web archiving software or connect to the
+original website to work with its captured content.
+
+To understand how this example was created and how it
+relates to the original collection, see
+[From a website to a web archive](understanding.html#from-a-website-to-a-web-archive).
+
