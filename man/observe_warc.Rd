@@ -22,8 +22,18 @@ Content blocks are traversed without interpreting or retaining
 their payloads. Observation does not establish record integrity.
 }
 \examples{
-\dontrun{
-observation <- observe_warc("data.warc.gz")
+file <- warc_example("delini-minimal.wacz")
+destination <- extract_wacz(file)
+
+warc_file <- file.path(destination, "archive", "data.warc.gz")
+observation <- observe_warc(warc_file)
+
+length(observation$records)
 observation$records[[1]]
+
+unlink(destination, recursive = TRUE)
 }
+\seealso{
+\code{\link[=observe_wacz]{observe_wacz()}}, \code{\link[=extract_wacz]{extract_wacz()}},
+\code{\link[=extract_warc_content]{extract_warc_content()}}, \code{\link[=extract_warc_metadata]{extract_warc_metadata()}}.
 }

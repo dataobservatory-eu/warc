@@ -44,8 +44,27 @@ Extraction preserves the original relative paths and does not
 interpret WARC records or verify declared package checksums.
 }
 \examples{
-\dontrun{
-destination <- extract_wacz("collection.wacz")
+file <- warc_example("delini-minimal.wacz")
+
+# Extract the package constituents.
+destination <- extract_wacz(file)
 list.files(destination, recursive = TRUE)
+
+# Extract with documentary provenance.
+provenance_dir <- extract_wacz(
+  file,
+  provenance = TRUE,
+  record_set_label = "Dēliņi Minimal Collection"
+)
+
+readLines(file.path(provenance_dir, ".warc", "provenance.nt"))
+
+# Remove temporary extraction directories.
+unlink(c(destination, provenance_dir), recursive = TRUE)
 }
+\seealso{
+\code{\link[=observe_wacz]{observe_wacz()}} for observing package structure,
+\code{\link[=verify_wacz]{verify_wacz()}} for verifying declared fixity information,
+\code{\link[=observe_warc]{observe_warc()}} for observing embedded WARC records, and
+\code{\link[=extract_warc_content]{extract_warc_content()}} for recovering captured content.
 }

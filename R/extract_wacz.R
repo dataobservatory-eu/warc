@@ -17,15 +17,35 @@
 #' @param storage_id,environment_id,curator_id Optional contextual IRIs.
 #'
 #' @return Invisibly, the absolute path to the extraction directory.
+#'
+#' @seealso
+#' [observe_wacz()] for observing package structure,
+#' [verify_wacz()] for verifying declared fixity information,
+#' [observe_warc()] for observing embedded WARC records, and
+#' [extract_warc_content()] for recovering captured content.
+#'
 #' @importFrom utils unzip
 #' @importFrom uuid UUIDgenerate
 #' @export
 #'
 #' @examples
-#' \dontrun{
-#' destination <- extract_wacz("collection.wacz")
+#' file <- warc_example("delini-minimal.wacz")
+#'
+#' # Extract the package constituents.
+#' destination <- extract_wacz(file)
 #' list.files(destination, recursive = TRUE)
-#' }
+#'
+#' # Extract with documentary provenance.
+#' provenance_dir <- extract_wacz(
+#'   file,
+#'   provenance = TRUE,
+#'   record_set_label = "Dēliņi Minimal Collection"
+#' )
+#'
+#' readLines(file.path(provenance_dir, ".warc", "provenance.nt"))
+#'
+#' # Remove temporary extraction directories.
+#' unlink(c(destination, provenance_dir), recursive = TRUE)
 extract_wacz <- function(
   file,
   destination = tempfile("wacz-", tmpdir = tempdir()),

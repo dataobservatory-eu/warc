@@ -11,15 +11,26 @@
 #' @return A named list containing resource-level and manifest-level
 #'   verification results. Missing verification evidence is
 #'   represented by NA.
+#'
+#' @seealso
+#' [observe_wacz()] for observing package structure and declarations,
+#' [extract_wacz()] for materialising package constituents, and
+#' [extract_warc_fixity()] for extracting record-level fixity declarations.
+#'
 #' @importFrom digest digest
 #' @export
 #'
 #' @examples
-#' \dontrun{
-#' verification <- verify_wacz("collection.wacz")
+#' file <- warc_example("delini-minimal.wacz")
+#'
+#' verification <- verify_wacz(file)
+#'
+#' # Examine resource-level verification results.
 #' verification$resources
+#'
+#' # Examine the overall fixity verification result.
 #' verification$valid
-#' }
+
 verify_wacz <- function(file) {
   # Observe declarations independently of materialisation.
   observation <- observe_wacz(file)

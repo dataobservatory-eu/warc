@@ -11,6 +11,7 @@ export(extract_warc_rights)
 export(observe_wacz)
 export(observe_warc)
 export(verify_wacz)
+export(warc_example)
 importFrom(digest,digest)
 importFrom(jsonlite,fromJSON)
 importFrom(ntriples,

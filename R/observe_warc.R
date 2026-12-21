@@ -10,13 +10,24 @@
 #'
 #' @return A named list containing file observations and a list
 #'   of WARC record headers.
+#'
+#' @seealso
+#' [observe_wacz()], [extract_wacz()],
+#' [extract_warc_content()], [extract_warc_metadata()].
+#'
 #' @export
 #'
 #' @examples
-#' \dontrun{
-#' observation <- observe_warc("data.warc.gz")
+#' file <- warc_example("delini-minimal.wacz")
+#' destination <- extract_wacz(file)
+#'
+#' warc_file <- file.path(destination, "archive", "data.warc.gz")
+#' observation <- observe_warc(warc_file)
+#'
+#' length(observation$records)
 #' observation$records[[1]]
-#' }
+#'
+#' unlink(destination, recursive = TRUE)
 observe_warc <- function(file) {
   file <- normalizePath(file, winslash = "/", mustWork = TRUE)
 

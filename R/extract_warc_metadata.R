@@ -9,13 +9,38 @@
 #' @return A named list of header vectors, identified by
 #'   their original WARC record identifiers where available.
 #'   Empty vectors indicate unavailable information.
+#'
+#' @seealso
+#' [observe_warc()] for observing complete WARC record headers,
+#' [extract_warc_content()] for recovering captured content, and
+#' [verify_wacz()] for verifying package-level fixity.
+#'
 #' @name extract_warc_metadata
 #'
 #' @examples
-#' \dontrun{
-#' extract_warc_fixity("data.warc.gz")
-#' extract_warc_reference("data.warc.gz")
-#' }
+#' file <- warc_example("delini-minimal.wacz")
+#' destination <- extract_wacz(file)
+#' warc_file <- file.path(destination, "archive", "data.warc.gz")
+#'
+#' # Representation information
+#' head(extract_warc_representation(warc_file), 2)
+#'
+#' # Provenance information
+#' head(extract_warc_provenance(warc_file), 2)
+#'
+#' # Context information
+#' head(extract_warc_context(warc_file), 2)
+#'
+#' # Reference information
+#' head(extract_warc_reference(warc_file), 2)
+#'
+#' # Fixity information
+#' head(extract_warc_fixity(warc_file), 2)
+#'
+#' # Access rights information, where available
+#' head(extract_warc_rights(warc_file), 2)
+#'
+#' unlink(destination, recursive = TRUE)
 NULL
 
 #' @rdname extract_warc_metadata

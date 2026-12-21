@@ -23,9 +23,18 @@ Verification does not establish archival authenticity,
 cryptographic signature validity or full WACZ conformance.
 }
 \examples{
-\dontrun{
-verification <- verify_wacz("collection.wacz")
+file <- warc_example("delini-minimal.wacz")
+
+verification <- verify_wacz(file)
+
+# Examine resource-level verification results.
 verification$resources
+
+# Examine the overall fixity verification result.
 verification$valid
 }
+\seealso{
+\code{\link[=observe_wacz]{observe_wacz()}} for observing package structure and declarations,
+\code{\link[=extract_wacz]{extract_wacz()}} for materialising package constituents, and
+\code{\link[=extract_warc_fixity]{extract_warc_fixity()}} for extracting record-level fixity declarations.
 }

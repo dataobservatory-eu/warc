@@ -40,8 +40,31 @@ and extraction provenance are not currently supported.
 Extraction does not establish payload fixity.
 }
 \examples{
-\dontrun{
-resources <- extract_warc_content("data.warc.gz")
-resources$path
+file <- warc_example("delini-minimal.wacz")
+destination <- extract_wacz(file)
+warc_file <- file.path(destination, "archive", "data.warc.gz")
+
+# Recover captured content.
+content_dir <- tempfile("warc-content-")
+resources <- extract_warc_content(
+  warc_file,
+  destination = content_dir
+)
+
+# Examine the recovered resources.
+resources[, c("relative_path", "media_type", "bytes")]
+
+# Examine the recovered photographic representations.
+resources[resources$media_type == "image/jpeg", ]
+
+# Examine captured HTTP errors.
+resources[grepl("^errors/", resources$relative_path), ]
+
+# Remove temporary extraction directories.
+unlink(c(destination, content_dir), recursive = TRUE)
 }
+\seealso{
+\code{\link[=extract_wacz]{extract_wacz()}} for materialising WACZ package constituents,
+\code{\link[=observe_warc]{observe_warc()}} for observing WARC record headers, and
+\code{\link[=extract_warc_metadata]{extract_warc_metadata()}} for extracting archival information.
 }

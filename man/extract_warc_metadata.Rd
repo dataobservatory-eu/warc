@@ -36,8 +36,32 @@ information categories. These preliminary projections
 preserve declared metadata without semantic inference.
 }
 \examples{
-\dontrun{
-extract_warc_fixity("data.warc.gz")
-extract_warc_reference("data.warc.gz")
+file <- warc_example("delini-minimal.wacz")
+destination <- extract_wacz(file)
+warc_file <- file.path(destination, "archive", "data.warc.gz")
+
+# Representation information
+head(extract_warc_representation(warc_file), 2)
+
+# Provenance information
+head(extract_warc_provenance(warc_file), 2)
+
+# Context information
+head(extract_warc_context(warc_file), 2)
+
+# Reference information
+head(extract_warc_reference(warc_file), 2)
+
+# Fixity information
+head(extract_warc_fixity(warc_file), 2)
+
+# Access rights information, where available
+head(extract_warc_rights(warc_file), 2)
+
+unlink(destination, recursive = TRUE)
 }
+\seealso{
+\code{\link[=observe_warc]{observe_warc()}} for observing complete WARC record headers,
+\code{\link[=extract_warc_content]{extract_warc_content()}} for recovering captured content, and
+\code{\link[=verify_wacz]{verify_wacz()}} for verifying package-level fixity.
 }

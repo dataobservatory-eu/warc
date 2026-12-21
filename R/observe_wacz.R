@@ -9,16 +9,27 @@
 #' @param file Path to a local WACZ file.
 #'
 #' @return A named list of package observations and declarations.
+#'
+#' @seealso
+#' [verify_wacz()] for verifying declared resource fixity,
+#' [extract_wacz()] for materialising package constituents,
+#' [observe_warc()] for observing embedded WARC records, and
+#' [warc_example()] for locating example archives.
+#'
 #' @importFrom utils unzip
 #' @importFrom jsonlite fromJSON
 #' @export
 #'
 #' @examples
-#' \dontrun{
-#' observation <- observe_wacz("collection.wacz")
+#' file <- warc_example("delini-minimal.wacz")
+#'
+#' observation <- observe_wacz(file)
 #' observation$inventory
 #' observation$datapackage
-#' }
+#'
+#' # Verify the declared fixity information.
+#' verification <- verify_wacz(file)
+#' verification$valid
 observe_wacz <- function(file) {
   # Observe the source package independently of its declarations.
   file <- normalizePath(file, winslash = "/", mustWork = TRUE)

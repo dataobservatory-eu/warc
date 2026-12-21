@@ -21,9 +21,19 @@ Observations do not establish the validity, integrity or
 authenticity of the archival package.
 }
 \examples{
-\dontrun{
-observation <- observe_wacz("collection.wacz")
+file <- warc_example("delini-minimal.wacz")
+
+observation <- observe_wacz(file)
 observation$inventory
 observation$datapackage
+
+# Verify the declared fixity information.
+verification <- verify_wacz(file)
+verification$valid
 }
+\seealso{
+\code{\link[=verify_wacz]{verify_wacz()}} for verifying declared resource fixity,
+\code{\link[=extract_wacz]{extract_wacz()}} for materialising package constituents,
+\code{\link[=observe_warc]{observe_warc()}} for observing embedded WARC records, and
+\code{\link[=warc_example]{warc_example()}} for locating example archives.
 }
