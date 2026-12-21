@@ -1,6 +1,6 @@
 Package: warc
 Title: Observation, Verification and Recovery of Web Archives
-Version: 0.1.0
+Version: 0.1.1
 Authors@R: 
     c(
       person("Daniel", "Antal", role = c("aut", "cre"),
@@ -15,6 +15,7 @@ Description: Provides tools for observing, verifying and recovering
     Archival Information System (OAIS) reference model, Records in
     Contexts (RiC) and the Provenance Ontology (PROV-O).
 License: GPL (>= 3)
+DOI: 10.5281/zenodo.25465900
 URL: https://warc.dataobservatory.eu/,
     https://github.com/dataobservatory-eu/warc
 BugReports: https://github.com/dataobservatory-eu/warc/issues

@@ -1,0 +1,30 @@
+bibentry(
+  bibtype = "Manual",
+  title = "warc: Observation, Verification and Recovery of Web Archives",
+  author = person(
+    given = "Daniel",
+    family = "Antal",
+    comment = c(ORCID = "0000-0001-7513-6760")
+  ),
+  year = "2026",
+  note = paste("R package version", meta$Version),
+  url = "https://warc.dataobservatory.eu/",
+  header = "To cite the warc software:"
+)
+
+bibentry(
+  bibtype = "Misc",
+  title = paste(
+    "Dēliņi Collection:",
+    "Experimental Web Archives in WARC 1.0, WARC 1.1 and WACZ Formats"
+  ),
+  author = person(
+    given = "Daniel",
+    family = "Antal",
+    comment = c(ORCID = "0000-0001-7513-6760")
+  ),
+  year = "2026",
+  publisher = "Zenodo",
+  doi = "10.5281/zenodo.25466831",
+  header = "To cite the accompanying experimental dataset:"
+)

@@ -7,6 +7,7 @@
 
 [![REPREX](https://img.shields.io/badge/technology-reprex-4EC0E4.svg)](https://reprex.nl/)
 [![dataobservatory](https://img.shields.io/badge/ecosystem-dataobservatory.eu-3EA135.svg)](https://github.com/dataobservatory-eu/)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25465901.svg)](https://doi.org/10.5281/zenodo.25465901)
 [![Codecov test
 coverage](https://codecov.io/gh/dataobservatory-eu/warc/graph/badge.svg)](https://app.codecov.io/gh/dataobservatory-eu/warc)
 [![R-CMD-check](https://github.com/dataobservatory-eu/warc/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/dataobservatory-eu/warc/actions/workflows/R-CMD-check.yaml)
@@ -28,45 +29,46 @@ pak::pak("dataobservatory-eu/warc")
 
 ## Getting started
 
-Observe and verify an existing WACZ archive:
+The [Dēliņi Collection experimental web
+archives](https://doi.org/10.5281/zenodo.25466831) provide documented
+research materials for demonstrating and testing the package.
+
+Download the WACZ archive of collection version 0.1.0:
 
 ``` r
 library(warc)
 
-observation <- observe_wacz("collection.wacz")
-observation$inventory
+wacz_file <- tempfile(fileext = ".wacz")
 
-verification <- verify_wacz("collection.wacz")
+download.file(
+  url = paste0(
+    "https://zenodo.org/records/25466832/files/",
+    "d%C4%93li%C5%86i-collection-v010.wacz?download=1"
+  ),
+  destfile = wacz_file,
+  mode = "wb"
+)
+
+observation <- observe_wacz(wacz_file)
+verification <- verify_wacz(wacz_file)
+
 verification$valid
 ```
 
-Extract the archival constituents with documented provenance:
+Extract the archival constituents and recover the captured content:
 
 ``` r
 destination <- extract_wacz(
-  file = "collection.wacz",
+  file = wacz_file,
   provenance = TRUE
 )
-```
 
-Observe a WARC archive and recover its captured web content:
-
-``` r
 warc_file <- file.path(destination, "archive", "data.warc.gz")
 
-records <- observe_warc(warc_file)
-
-resources <- extract_warc_content(
-  file = warc_file,
-  destination = "recovered"
-)
+resources <- extract_warc_content(warc_file)
 
 head(resources)
 ```
-
-Recovered resources are arranged in URI-based directory structures, with
-supplementary visual representations and unsuccessful HTTP responses
-stored separately.
 
 ## Scope
 
@@ -138,3 +140,24 @@ objectives.
   28500:2017](https://iipc.github.io/warc-specifications/specifications/warc-format/warc-1.1-annotated/)
 - [Web Archive Collection Zipped
   (WACZ)](https://specs.webrecorder.net/wacz/)
+
+## How to cite
+
+To cite the software and the accompanying experimental research dataset,
+please use the following references:
+
+Antal D (2026). *warc: Observation, Verification and Recovery of Web
+Archives*. R package version 0.1.1, <https://warc.dataobservatory.eu/>.
+
+Antal D (2026). “Dēliņi Collection: Experimental Web Archives in WARC
+1.0, WARC 1.1 and WACZ Formats.” <doi:10.5281/zenodo.25466831>
+<https://doi.org/10.5281/zenodo.25466831>.
+
+BibTeX entries can be obtained in R with:
+
+``` r
+toBibtex(citation("warc"))
+```
+
+The experimental web archives are persistently available through
+[Zenodo](https://doi.org/10.5281/zenodo.25466831).

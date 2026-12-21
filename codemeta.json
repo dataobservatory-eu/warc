@@ -8,7 +8,7 @@
   "codeRepository": "https://github.com/dataobservatory-eu/warc",
   "issueTracker": "https://github.com/dataobservatory-eu/warc/issues",
   "license": "https://spdx.org/licenses/GPL-3.0",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "programmingLanguage": {
     "@type": "ComputerLanguage",
     "name": "R",
@@ -146,5 +146,38 @@
     },
     "SystemRequirements": null
   },
-  "fileSize": "3296.491KB"
+  "fileSize": "3303.458KB",
+  "citation": [
+    {
+      "@type": "SoftwareSourceCode",
+      "datePublished": "2026",
+      "author": [
+        {
+          "@type": "Person",
+          "givenName": "Daniel",
+          "familyName": "Antal",
+          "@id": "https://orcid.org/0000-0001-7513-6760"
+        }
+      ],
+      "name": "warc: Observation, Verification and Recovery of Web Archives",
+      "url": "https://warc.dataobservatory.eu/",
+      "description": "R package version 0.1.1"
+    },
+    {
+      "@type": "CreativeWork",
+      "datePublished": "2026",
+      "author": [
+        {
+          "@type": "Person",
+          "givenName": "Daniel",
+          "familyName": "Antal",
+          "@id": "https://orcid.org/0000-0001-7513-6760"
+        }
+      ],
+      "name": "Dēliņi Collection: Experimental Web Archives in WARC 1.0, WARC 1.1 and WACZ Formats",
+      "identifier": "10.5281/zenodo.25466831",
+      "@id": "https://doi.org/10.5281/zenodo.25466831",
+      "sameAs": "https://doi.org/10.5281/zenodo.25466831"
+    }
+  ]
 }
