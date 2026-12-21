@@ -282,6 +282,117 @@ The interpretation of a WARC record depends on its type,
 content and relationships with other records.
 
 
+## Understanding archival fixity
+
+Fixity information allows us to check whether a digital
+object has retained its expected byte sequence. It is
+an important component of Preservation Description
+Information in the OAIS reference model [@oais2024].
+
+Web archives can contain fixity declarations at several
+levels.
+
+| Level | Object being verified |
+|-------|-----------------------|
+| Package resource | A constituent file of a WACZ package |
+| Package manifest | The `datapackage.json` file |
+| WARC block | The content block of a WARC record |
+| WARC payload | The payload identified within a WARC record |
+
+A WARC block may contain both protocol information and
+resource content. For example, an archived HTTP response
+contains HTTP headers and a response body.
+
+The block digest and payload digest therefore do not
+necessarily describe the same byte sequence.
+
+```{r digest-comparison}
+record_verification <- verify_warc(warc_file)
+
+knitr::kable(
+  record_verification[, c(
+    "position",
+    "record_type",
+    "block_valid",
+    "payload_valid"
+  )]
+)
+```
+
+The `warc` package preserves the distinction between
+declared digests, independently observed digests and
+verification outcomes.
+
+Not all declared digests can currently be verified.
+Some require additional interpretation of protocol
+messages, segmented records or revisit relationships.
+
+Verification establishes consistency between declared
+and observed fixity information. It does not independently
+establish authenticity, authorship, capture completeness
+or fidelity to the original web publication.
+
+Cryptographic signature validation is a separate
+operation and is not currently implemented in `warc`.
+
+
+## From archived payloads to digital instantiations
+
+Recovering captured content requires interpreting the
+structure of individual WARC records.
+
+A `response` record may contain an encapsulated HTTP
+response, including protocol headers and a response body.
+A `resource` record may contain resource content directly.
+
+The `extract_warc_content()` function materialises these
+archived byte sequences as files, while preserving
+references to their source records.
+
+```{r recover-instantiations}
+content_dir <- tempfile("warc-content-")
+
+resources <- extract_warc_content(
+  warc_file,
+  destination = content_dir
+)
+
+knitr::kable(
+  resources[, c(
+    "position", "record_type", "relative_path"
+  )]
+)
+```
+
+The recovered file is a digital instantiation of
+documentary content in the terminology of Records in
+Contexts [@riccm2023; @rico2025].
+
+Its identity should be distinguished from:
+
+- The original web resource identified by its URI.
+- The captured state of that resource.
+- The technical WARC record documenting the capture.
+- The archival package containing the WARC file.
+
+The recovery process reconstructs a filesystem arrangement
+using information available in the archive. This arrangement
+does not necessarily reproduce the original web server's
+filesystem.
+
+Repeated captures with identical target URIs and payload
+bytes may share a recovered file while retaining separate
+inventory entries.
+
+Captured HTTP errors and supplementary representations,
+such as thumbnails and page views, are distinguished
+from other recovered content.
+
+Recovery does not establish that the archived bytes
+are identical to the original source files before
+publication or capture.
+
+
 ## References
 
 ::: {#refs}

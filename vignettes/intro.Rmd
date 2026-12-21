@@ -195,3 +195,100 @@ These remain encapsulated within the WARC file.
 For an explanation of the internal structure of WARC
 files, see
 [Understanding WARC records](understanding.html#understanding-warc-records).
+
+
+## Verifying archival integrity
+
+Web archives may contain declared checksums that allow
+us to check whether their contents have changed.
+
+We can verify the declared fixity information of a WACZ
+package using `verify_wacz()`.
+
+```{r verify-package}
+package_verification <- verify_wacz(archive)
+package_verification$valid
+```
+
+The result indicates whether the supported package
+fixity checks were successful.
+
+We can independently verify the declared digests of
+individual WARC records.
+
+```{r verify-records}
+record_verification <- verify_warc(warc_file)
+
+table(record_verification$block_valid, useNA = "always")
+table(record_verification$payload_valid, useNA = "always")
+```
+
+The verification results distinguish three outcomes:
+
+- `TRUE`: the observed digest matches the declared digest.
+- `FALSE`: the observed digest differs from the declared digest.
+- `NA`: verification was not performed or could not be completed.
+
+An unavailable verification result should not be
+interpreted as either successful or failed verification.
+
+For an explanation of the different levels of fixity
+verification, see
+[Understanding archival fixity](understanding.html#understanding-archival-fixity).
+
+
+## Recovering captured content
+
+Once we have extracted the WARC file, we can recover
+individual captured resources using `extract_warc_content()`.
+
+```{r recover-content}
+content_dir <- tempfile("warc-content-")
+
+resources <- extract_warc_content(
+  warc_file,
+  destination = content_dir
+)
+
+knitr::kable(
+  resources[, c("relative_path", "media_type", "bytes")]
+)
+```
+
+The function materialises captured content in a local
+directory and returns an inventory of recovered resources.
+
+We can select resources according to their media types.
+For example, to locate recovered JPEG photographs:
+
+```{r recovered-photographs}
+photographs <- resources[
+  resources$media_type %in% "image/jpeg",
+]
+
+photographs[, c("relative_path", "bytes")]
+```
+
+We can display the recovered photograph directly from
+the local filesystem.
+
+
+```{r display-photograph, echo = FALSE, out.width = "50%"}
+knitr::include_graphics(
+  normalizePath(
+    photographs$path[1],
+    winslash = "/",
+    mustWork = TRUE
+  ),
+  rel_path = FALSE
+)
+```
+
+The recovery process does not require access to the
+original website. (The example image included in this R package is 
+deliberately small, hence the low resolution of the displayed image.)
+
+For an explanation of the relationship between archived
+content and recovered files, see
+[From archived payloads to digital instantiations](understanding.html#from-archived-payloads-to-digital-instantiations).
+
