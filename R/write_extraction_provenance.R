@@ -36,25 +36,12 @@ write_extraction_provenance <- function(
   rico <- "https://www.ica.org/standards/RiC/ontology#"
   dct <- "http://purl.org/dc/terms/"
   rdfs <- "http://www.w3.org/2000/01/rdf-schema#"
-  spdx <- "http://spdx.org/rdf/terms#"
-
-  # Preserve explicit timezones.
-  if (!length(attr(started_at, "tzone")) ||
-    !nzchar(attr(started_at, "tzone")[1])) {
-    attr(started_at, "tzone") <- "UTC"
-  }
-
-  if (!length(attr(completed_at, "tzone")) ||
-    !nzchar(attr(completed_at, "tzone")[1])) {
-    attr(completed_at, "tzone") <- "UTC"
-  }
 
   source <- normalizePath(source, winslash = "/", mustWork = TRUE)
   destination <- normalizePath(
     destination,
     winslash = "/", mustWork = TRUE
   )
-
   extracted_files <- normalizePath(
     extracted_files,
     winslash = "/", mustWork = TRUE
@@ -77,25 +64,7 @@ write_extraction_provenance <- function(
     iri(record_set_id)
   }
 
-  # Describe an observed digital instantiation.
-  instantiation_triples <- function(id, path, checksum_id) {
-    hash <- digest::digest(path, algo = "sha256", file = TRUE)
-
-    c(
-      n_triple(id, "a", paste0(rico, "Instantiation")),
-      n_triple(id, "a", paste0(prov, "Entity")),
-      n_triple(id, paste0(prov, "atLocation"), path),
-      n_triple(id, paste0(spdx, "checksum"), checksum_id),
-      n_triple(checksum_id, "a", paste0(spdx, "Checksum")),
-      n_triple(
-        checksum_id, paste0(spdx, "algorithm"),
-        paste0(spdx, "checksumAlgorithm_sha256")
-      ),
-      n_triple(checksum_id, paste0(spdx, "checksumValue"), hash)
-    )
-  }
-
-  # Describe the WACZ aggregation and extraction activity.
+  # Describe the archival aggregation and extraction activity.
   triples <- c(
     n_triple(record_set, "a", paste0(rico, "RecordSet")),
     n_triple(
@@ -103,11 +72,18 @@ write_extraction_provenance <- function(
       paste0(rico, "hasOrHadDigitalInstantiation"),
       source_id
     ),
-    instantiation_triples(source_id, source, "_:sourceChecksum"),
-    n_triple(activity_id, "a", paste0(prov, "Activity")),
-    n_triple(activity_id, paste0(prov, "used"), source_id),
-    n_triple(activity_id, paste0(prov, "startedAtTime"), started_at),
-    n_triple(activity_id, paste0(prov, "endedAtTime"), completed_at)
+    warc_instantiation_triples(
+      source_id, source, "_:sourceChecksum"
+    ),
+    warc_activity_triples(
+      activity_id = activity_id,
+      source_id = source_id,
+      started_at = started_at,
+      completed_at = completed_at,
+      storage_id = storage_id,
+      environment_id = environment_id,
+      curator_id = curator_id
+    )
   )
 
   if (!is.null(record_set_label)) {
@@ -126,45 +102,6 @@ write_extraction_provenance <- function(
       )
     )
   }
-
-  # Describe the responsible agent.
-  if (!is.null(curator_id)) {
-    curator <- iri(curator_id)
-
-    triples <- c(
-      triples,
-      n_triple(curator, "a", paste0(rico, "Agent")),
-      n_triple(curator, "a", paste0(prov, "Agent")),
-      n_triple(activity_id, paste0(prov, "wasAssociatedWith"), curator)
-    )
-  }
-
-  # Describe explicitly identified operational resources.
-  for (context_id in list(storage_id, environment_id)) {
-    if (!is.null(context_id)) {
-      context <- iri(context_id)
-
-      triples <- c(
-        triples,
-        n_triple(context, "a", paste0(prov, "Entity")),
-        n_triple(activity_id, paste0(prov, "used"), context)
-      )
-    }
-  }
-
-  # Describe the extraction software.
-  triples <- c(
-    triples,
-    n_triple("_:software", "a", paste0(prov, "SoftwareAgent")),
-    n_triple("_:software", paste0(rdfs, "label"), "warc"),
-    n_triple(
-      "_:software", paste0(dct, "hasVersion"),
-      as.character(utils::packageVersion("warc"))
-    ),
-    n_triple(
-      activity_id, paste0(prov, "wasAssociatedWith"), "_:software"
-    )
-  )
 
   # Describe the extracted documentary resources.
   for (i in seq_along(extracted_files)) {
@@ -193,7 +130,7 @@ write_extraction_provenance <- function(
         record, paste0(rico, "hasOrHadDigitalInstantiation"),
         instantiation
       ),
-      instantiation_triples(instantiation, path, checksum),
+      warc_instantiation_triples(instantiation, path, checksum),
       n_triple(instantiation, paste0(dct, "title"), relative_path),
       n_triple(
         instantiation, paste0(prov, "wasGeneratedBy"), activity_id
@@ -223,8 +160,6 @@ write_extraction_provenance <- function(
     con = provenance_file,
     useBytes = TRUE
   )
-
-  message("Extraction provenance written to: ", provenance_file)
 
   invisible(provenance_file)
 }
