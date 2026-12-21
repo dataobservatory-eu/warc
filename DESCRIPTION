@@ -1,6 +1,6 @@
 Package: warc
 Title: Observation, Verification and Recovery of Web Archives
-Version: 0.1.1
+Version: 0.1.2
 Authors@R: 
     c(
       person("Daniel", "Antal", role = c("aut", "cre"),

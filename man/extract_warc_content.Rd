@@ -19,6 +19,7 @@ Defaults to a temporary directory.}
 A data frame describing the extracted resources,
 including their original record identifiers, target URIs,
 capture dates, media types, paths and byte lengths.
+Multiple records may refer to the same materialised file.
 }
 \description{
 Materialise captured response payloads and directly archived
@@ -26,8 +27,13 @@ resources without modifying their archived byte sequences.
 }
 \details{
 Supports uncompressed and gzip-compressed WARC archives.
-Each extracted resource receives a separate directory
-corresponding to its original record position.
+Extracted resources are arranged according to their target URIs
+and resource categories.
+
+Repeated captures with identical target URIs, extraction
+paths and payload bytes are materialised only once.
+Each source record retains a separate inventory entry.
+Conflicting extraction paths cause an error.
 
 Revisit resolution, segmented records, transfer decoding
 and extraction provenance are not currently supported.

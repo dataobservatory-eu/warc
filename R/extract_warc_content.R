@@ -4,8 +4,8 @@
 #' resources without modifying their archived byte sequences.
 #'
 #' Supports uncompressed and gzip-compressed WARC archives.
-#' Each extracted resource receives a separate directory
-#' corresponding to its original record position.
+#' Extracted resources are arranged according to their target URIs
+#' and resource categories.
 #'
 #' @param file Path to a local WARC file.
 #' @param destination A new or empty extraction directory.
@@ -14,8 +14,14 @@
 #' @return A data frame describing the extracted resources,
 #'   including their original record identifiers, target URIs,
 #'   capture dates, media types, paths and byte lengths.
+#'   Multiple records may refer to the same materialised file.
 #'
 #' @details
+#'   Repeated captures with identical target URIs, extraction
+#'   paths and payload bytes are materialised only once.
+#'   Each source record retains a separate inventory entry.
+#'   Conflicting extraction paths cause an error.
+#'
 #'   Revisit resolution, segmented records, transfer decoding
 #'   and extraction provenance are not currently supported.
 #'   Extraction does not establish payload fixity.
@@ -121,16 +127,48 @@ extract_warc_content <- function(
       }
     }
 
-    # Prevent silent overwriting of previously extracted content.
+    # Preserve repeated captures without overwriting content.
 
-    if (file.exists(path) || dir.exists(path)) {
+    if (dir.exists(path)) {
       stop(
         paste("Extraction path collision:", relative_path),
         call. = FALSE
       )
     }
 
-    writeBin(payload, path)
+    if (file.exists(path)) {
+      same_resource <- any(vapply(
+        inventory,
+        function(entry) {
+          identical(entry$relative_path, relative_path) &&
+            !is.na(target_uri) &&
+            identical(entry$target_uri, target_uri)
+        },
+        logical(1)
+      ))
+
+      if (!same_resource || file.size(path) != length(payload)) {
+        stop(
+          paste("Extraction path collision:", relative_path),
+          call. = FALSE
+        )
+      }
+
+      existing <- readBin(
+        path,
+        what = "raw",
+        n = length(payload)
+      )
+
+      if (!identical(existing, payload)) {
+        stop(
+          paste("Extraction path collision:", relative_path),
+          call. = FALSE
+        )
+      }
+    } else {
+      writeBin(payload, path)
+    }
 
     inventory[[length(inventory) + 1L]] <- data.frame(
       position = position,

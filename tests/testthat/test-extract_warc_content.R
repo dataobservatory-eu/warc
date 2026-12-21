@@ -176,3 +176,183 @@ test_that("WARC content extraction prevents path collisions", {
     "First version"
   )
 })
+
+test_that("Repeated identical payloads share a materialised file", {
+  root <- withr::local_tempdir()
+
+  payload <- as.raw(c(0, 255, 13, 10, 128))
+  target_uri <- "https://example.org/image.png"
+
+  first <- create_content_record(
+    payload, "resource", target_uri, "image/png",
+    id = 1L
+  )
+
+  second <- create_content_record(
+    payload, "resource", target_uri, "image/png",
+    id = 2L
+  )
+
+  file <- file.path(root, "repeated.warc")
+  writeBin(c(first, second), file)
+
+  destination <- file.path(root, "recovered")
+  resources <- extract_warc_content(file, destination)
+
+  expect_equal(nrow(resources), 2L)
+  expect_identical(resources$position, c(1L, 2L))
+  expect_equal(length(unique(resources$record_id)), 2L)
+  expect_equal(length(unique(resources$path)), 1L)
+  expect_identical(resources$target_uri, rep(target_uri, 2L))
+  expect_equal(resources$bytes, rep(length(payload), 2L))
+
+  expect_length(
+    list.files(destination, recursive = TRUE),
+    1L
+  )
+
+  expect_identical(
+    readBin(resources$path[1L], "raw", n = length(payload)),
+    payload
+  )
+})
+
+
+test_that("Identical payloads do not conceal URI path collisions", {
+  root <- withr::local_tempdir()
+
+  payload <- charToRaw("Example content")
+
+  first <- create_content_record(
+    payload, "resource",
+    "https://example.org/document.txt?v=1",
+    "text/plain",
+    id = 1L
+  )
+
+  second <- create_content_record(
+    payload, "resource",
+    "https://example.org/document.txt?v=2",
+    "text/plain",
+    id = 2L
+  )
+
+  file <- file.path(root, "collision.warc")
+  writeBin(c(first, second), file)
+
+  expect_error(
+    extract_warc_content(file, file.path(root, "recovered")),
+    "Extraction path collision"
+  )
+})
+
+recovered_dir <- substr(
+  resources$path[1L],
+  1L,
+  nchar(resources$path[1L]) -
+    nchar(resources$relative_path[1L]) - 1L
+)
+
+content_dir <- file.path(recovered_dir, "content")
+
+files <- list.files(
+  content_dir,
+  recursive = TRUE,
+  full.names = TRUE
+)
+
+fixity <- tibble::tibble(
+  path = files,
+  bytes = file.size(files),
+  sha256 = vapply(
+    files,
+    function(path) {
+      digest::digest(file = path, algo = "sha256")
+    },
+    character(1)
+  )
+)
+
+iscc <- gitless::observe_iscc(
+  files = files,
+  mode = "full"
+)
+
+fixity
+iscc
+
+original_dir <- paste0(
+  "D:/_packages/warcexample/",
+  "website/delini/_site"
+)
+
+recovered_website <- file.path(
+  content_dir,
+  "demo.reprex.nl",
+  "collections",
+  "delini"
+)
+
+observe_fixity <- function(root) {
+  stopifnot(dir.exists(root))
+
+  paths <- list.files(root, recursive = TRUE)
+  files <- file.path(root, paths)
+
+  tibble::tibble(
+    relative_path = paths,
+    bytes = file.size(files),
+    sha256 = vapply(
+      files,
+      function(path) {
+        digest::digest(file = path, algo = "sha256")
+      },
+      character(1),
+      USE.NAMES = FALSE
+    )
+  )
+}
+
+original_fixity <- observe_fixity(original_dir)
+recovered_fixity <- observe_fixity(recovered_website)
+
+comparison <- dplyr::full_join(
+  original_fixity,
+  recovered_fixity,
+  by = "relative_path",
+  suffix = c("_original", "_recovered")
+) |>
+  dplyr::mutate(
+    status = dplyr::case_when(
+      is.na(sha256_original) ~ "Recovered only",
+      is.na(sha256_recovered) ~ "Not captured",
+      sha256_original == sha256_recovered ~ "Identical",
+      TRUE ~ "Different"
+    )
+  )
+
+dplyr::count(comparison, status)
+
+comparison |>
+  dplyr::filter(status != "Identical") |>
+  print()
+
+
+original_iscc <- gitless::observe_iscc(
+  files = file.path(
+    original_dir,
+    original_fixity$relative_path
+  ),
+  mode = "full"
+)
+
+recovered_iscc <- gitless::observe_iscc(
+  files = file.path(
+    recovered_website,
+    recovered_fixity$relative_path
+  ),
+  mode = "full"
+)
+
+original_iscc
+recovered_iscc
