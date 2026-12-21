@@ -36,3 +36,4 @@ Suggests:
     zip
 Remotes:
     dataobservatory-eu/ntriples
+VignetteBuilder: knitr

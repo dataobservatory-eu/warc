@@ -1,0 +1,55 @@
+---
+title: "Getting Started with Web Archives"
+output: rmarkdown::html_vignette
+bibliography: references.bib
+vignette: >
+  %\VignetteIndexEntry{Getting Started with Web Archives}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>"
+)
+```
+
+```{r setup}
+library(warc)
+```
+
+## Introduction
+
+The `warc` package provides tools for observing, verifying and
+recovering archived web content in R. It supports Web ARChive
+(WARC) files and Web Archive Collection Zipped (WACZ) packages.
+
+Web archives preserve evidence of web resources as they were
+captured at particular points in time. They can contain HTML
+documents, photographs, structured data, stylesheets and other
+resources, together with information about their capture.
+
+The package is intended for researchers, archivists, collection
+managers and data practitioners who want to work with these
+resources independently of the software that originally
+captured them.
+
+With `warc`, you can:
+
+- Observe the structure and metadata of a web archive.
+- Examine its recorded pages and indexed captures.
+- Verify declared checksums.
+- Recover captured digital resources into a local filesystem.
+- Document WACZ extraction activities and their provenance.
+
+This vignette introduces these operations using a small web
+archive distributed with the package. For an explanation of
+the underlying archival formats, terminology and methodological
+principles, see
+[Understanding Web Archives](understanding.html).
+
+## References
+
+::: {#refs}
+:::

@@ -1,0 +1,72 @@
+---
+title: "Understanding Web Archives"
+output: rmarkdown::html_vignette
+bibliography: references.bib
+link-citations: true
+vignette: >
+  %\VignetteIndexEntry{Understanding Web Archives}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+nocite: |
+  @oais2024, @ricfad2023, @riccm2023, @rico2025, @provo2013
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>"
+)
+```
+
+```{r setup}
+library(warc)
+```
+
+
+## What is a web archive?
+
+A web archive is not simply a copy of a website. It preserves
+captured representations of web resources together with
+documentary and technical evidence about their capture.
+
+A website may change over time, while its resources retain
+their original URLs. A web archive can therefore contain
+multiple observations of the same resource, made at different
+times and under different circumstances.
+
+The Memento framework distinguishes the original web resource
+from its archived temporal states [@memento2013]. This
+distinction is fundamental to understanding the identity and
+provenance of archived web resources.
+
+The `warc` package distinguishes four aspects of working with
+web archives:
+
+- **Observation:** examining archival structures and recorded
+  metadata without assuming that their declarations are correct.
+- **Verification:** independently checking declared fixity
+  information against observed bytes.
+- **Recovery:** materialising captured content as accessible
+  digital files.
+- **Description:** documenting archival resources, their
+  instantiations, relationships and provenance.
+
+This separation follows an observation-first methodology.
+It is informed by the
+[Open Archival Information System (OAIS)](https://public.ccsds.org/Pubs/650x0m3.pdf)
+reference model,
+[Records in Contexts (RiC)](https://www.ica.org/standards/RiC/)
+and the
+[Provenance Ontology (PROV-O)](https://www.w3.org/TR/prov-o/).
+
+Recovering a file from a web archive does not, by itself,
+establish its authenticity, the completeness of the original
+capture or its fidelity to the original web resource.
+
+For a practical introduction to these operations, see
+[Getting Started with Web Archives](intro.html).
+
+## References
+
+::: {#refs}
+:::
