@@ -124,3 +124,32 @@ For an explanation of these constituent files and their
 relationships, see
 [WARC and WACZ](understanding.html#warc-and-wacz).
 
+
+
+## Exploring captured pages and resources
+
+We can examine the pages recorded during the capture
+without extracting the archival package.
+
+```{r captured-pages}
+pages <- read_wacz_pages(archive)
+pages$pages[, c("url", "ts")]
+```
+
+A web page typically depends on several resources,
+including images, stylesheets and scripts. To examine
+the indexed captures of individual resources, use
+`read_wacz_index()`.
+
+```{r capture-index}
+index <- read_wacz_index(archive)
+index[, c("url", "timestamp", "mime", "status")]
+```
+
+Notice that the capture index contains more entries
+than the page inventory. Some resources may also
+appear more than once.
+
+For an explanation of these differences, see
+[Pages, resources and captures](understanding.html#pages-resources-and-captures).
+

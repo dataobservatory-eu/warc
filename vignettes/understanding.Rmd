@@ -115,6 +115,11 @@ are maintained in the
 
 WARC and WACZ serve complementary purposes in web archiving.
 
+The Web ARChive (WARC) format is an international standard
+for storing web resources together with information about
+their capture. It is standardised as ISO 28500
+[@warc2017].
+
 The Web Archive Collection Zipped (WACZ) format provides
 a packaging convention for distributing web archives
 together with indexes, inventories and descriptive
@@ -164,6 +169,59 @@ package declares about itself.
 
 This distinction between observations and declarations
 is fundamental to the methodology of the `warc` package.
+
+## Pages, resources and captures
+
+A web page is not necessarily a single digital resource.
+Its presentation in a browser may depend on several
+independently identified resources, such as photographs,
+stylesheets, fonts and scripts.
+
+The WACZ page inventory and capture index provide
+complementary perspectives on archived content.
+
+The page inventory describes recorded page observations.
+The capture index provides references to individual
+archived captures and their technical characteristics.
+
+```{r compare-inventories}
+pages <- read_wacz_pages(archive)
+index <- read_wacz_index(archive)
+
+data.frame(
+  observation = c(
+    "Page observations",
+    "Indexed captures",
+    "Distinct indexed URIs"
+  ),
+  count = c(
+    nrow(pages$pages),
+    nrow(index),
+    length(unique(index$url))
+  )
+)
+```
+
+A resource may be captured repeatedly, for example when
+the same stylesheet is used by several pages.
+
+```{r repeated-captures}
+index[
+  duplicated(index$url) |
+    duplicated(index$url, fromLast = TRUE),
+  c("url", "timestamp", "mime", "digest")
+]
+```
+
+Repeated captures may have identical content digests
+while documenting distinct observations of a resource.
+
+The `warc` package therefore preserves the original
+order and multiplicity of index entries rather than
+automatically deduplicating them.
+
+Neither inventory should be interpreted as a complete
+enumeration of the original website.
 
 
 ## References
