@@ -111,6 +111,61 @@ are maintained in the
 [warcexamples repository](https://github.com/dataobservatory-eu/warcexamples).
 
 
+## WARC and WACZ
+
+WARC and WACZ serve complementary purposes in web archiving.
+
+The Web Archive Collection Zipped (WACZ) format provides
+a packaging convention for distributing web archives
+together with indexes, inventories and descriptive
+metadata [@wacz2023].
+
+WACZ builds on the
+[Frictionless Data Package](https://specs.frictionlessdata.io/data-package/)
+specification [@frictionlessdatapackage], a general-purpose
+framework for packaging data resources with machine-readable
+metadata. The `datapackage.json` manifest describes the
+package and its constituent resources, including their
+relative paths and, where declared, their sizes and checksums.
+
+WACZ extends this packaging approach with conventions
+specific to web archives, including page inventories,
+capture indexes and archival records.
+
+A WARC file contains a sequence of archival records.
+A WACZ package may contain one or more WARC files and
+additional resources that facilitate their interpretation,
+verification and access.
+
+The minimal Dēliņi example illustrates this distinction.
+
+```{r package-structure}
+archive <- warc_example("delini-minimal.wacz")
+observation <- observe_wacz(archive)
+
+knitr::kable(
+  observation$inventory[, c("Name", "Length")],
+  col.names = c("Package constituent", "Bytes")
+)
+```
+
+The constituent files serve different purposes:
+
+- `archive/data.warc.gz`: the compressed archival records.
+- `pages/pages.jsonl`: the declared inventory of captured pages.
+- `indexes/index.cdx`: the index of archived captures.
+- `datapackage.json`: the package manifest and metadata.
+- `datapackage-digest.json`: integrity information about
+  the package manifest.
+
+The package inventory is independently observed from the
+ZIP container, whereas the manifest describes what the
+package declares about itself.
+
+This distinction between observations and declarations
+is fundamental to the methodology of the `warc` package.
+
+
 ## References
 
 ::: {#refs}

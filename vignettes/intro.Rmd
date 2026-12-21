@@ -84,3 +84,43 @@ To understand how this example was created and how it
 relates to the original collection, see
 [From a website to a web archive](understanding.html#from-a-website-to-a-web-archive).
 
+
+
+## Observing a web archive
+
+Before extracting or interpreting archived content, we can
+observe the structure of the archival package using
+`observe_wacz()`.
+
+```{r observe-archive}
+observation <- observe_wacz(archive)
+names(observation)
+```
+
+The function returns a named list containing observations
+about the package and metadata declared within it.
+
+We can examine the inventory of files contained in the
+package without extracting them.
+
+```{r observe-inventory}
+observation$inventory
+```
+
+We can also examine the package's declared metadata.
+
+```{r observe-manifest}
+observation$datapackage
+```
+
+Notice that the archive contains a compressed WARC file,
+a page inventory, a capture index and package metadata.
+
+These observations do not establish whether the declared
+metadata or checksums are correct. We will examine
+verification separately.
+
+For an explanation of these constituent files and their
+relationships, see
+[WARC and WACZ](understanding.html#warc-and-wacz).
+
