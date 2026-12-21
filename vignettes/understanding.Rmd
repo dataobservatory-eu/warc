@@ -224,6 +224,64 @@ Neither inventory should be interpreted as a complete
 enumeration of the original website.
 
 
+## Understanding WARC records
+
+A WARC file contains a sequence of records. Each record
+consists of a version declaration, header fields and a
+content block, with prescribed record boundaries
+[@warc2017].
+
+The content block may contain an archived resource,
+an HTTP message or other information associated with
+the archiving process.
+
+The WARC 1.1 specification distinguishes eight record
+types:
+
+| Record type | Purpose |
+|-------------|---------|
+| `warcinfo` | Information about the WARC file |
+| `request` | A recorded protocol request |
+| `response` | A recorded protocol response |
+| `resource` | Directly archived resource content |
+| `metadata` | Additional descriptive information |
+| `revisit` | Evidence of a repeated capture |
+| `conversion` | A transformed representation |
+| `continuation` | Continuation of a segmented record |
+
+We can examine which record types occur in our example.
+
+```{r record-types}
+destination <- extract_wacz(archive)
+warc_file <- file.path(
+  destination, "archive", "data.warc.gz"
+)
+
+warc_observation <- observe_warc(warc_file)
+
+record_types <- vapply(
+  warc_observation$records,
+  function(record) {
+    unname(record$headers["WARC-Type"])
+  },
+  character(1)
+)
+
+table(record_types)
+```
+
+Not every WARC record contains a recoverable digital
+resource. Some document the circumstances of capture,
+while others preserve responses or resource content.
+
+A technical WARC record should therefore not automatically
+be equated with a documentary Record in the Records in
+Contexts conceptual model [@riccm2023].
+
+The interpretation of a WARC record depends on its type,
+content and relationships with other records.
+
+
 ## References
 
 ::: {#refs}

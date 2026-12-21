@@ -153,3 +153,45 @@ appear more than once.
 For an explanation of these differences, see
 [Pages, resources and captures](understanding.html#pages-resources-and-captures).
 
+
+## Extracting the archival package
+
+To work directly with the WARC file contained in the
+WACZ package, we first extract the package constituents
+using `extract_wacz()`.
+
+```{r extract-package}
+destination <- extract_wacz(archive)
+list.files(destination, recursive = TRUE)
+```
+
+By default, the function creates a temporary directory.
+You can also specify a new or empty directory for
+persistent storage.
+
+We can now locate the extracted WARC file and observe
+its internal structure.
+
+```{r observe-warc}
+warc_file <- file.path(
+  destination, "archive", "data.warc.gz"
+)
+
+warc_observation <- observe_warc(warc_file)
+length(warc_observation$records)
+```
+
+Each WARC record has a version declaration and a set
+of header fields.
+
+```{r first-record}
+warc_observation$records[[1]]
+```
+
+Extracting a WACZ package does not recover the individual
+photographs, HTML documents or other captured resources.
+These remain encapsulated within the WARC file.
+
+For an explanation of the internal structure of WARC
+files, see
+[Understanding WARC records](understanding.html#understanding-warc-records).
