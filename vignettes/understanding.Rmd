@@ -393,6 +393,43 @@ are identical to the original source files before
 publication or capture.
 
 
+## Documenting archival provenance
+
+Web archiving and subsequent recovery involve distinct
+activities that contribute to the history of digital
+resources.
+
+We distinguish between:
+
+- The creation of the original documentary content.
+- Its publication as a web resource.
+- The capture of its published representation.
+- The packaging of the archival records.
+- The subsequent extraction of package constituents.
+- The recovery of individual captured resources.
+
+The Records in Contexts framework provides a foundation
+for describing documentary resources, their instantiations
+and their relationships with agents and activities
+[@ricfad2023; @riccm2023; @rico2025].
+
+The PROV Ontology provides complementary concepts for
+documenting activities, entities, agents and derivation
+relationships [@provo2013].
+
+The `warc` package uses these vocabularies to document
+extraction activities without inventing undocumented
+historical provenance.
+
+Persistent identifiers can be supplied for previously
+identified documentary resources. Resources without
+established identifiers can be described using RDF
+blank nodes.
+
+The documentation of an extraction activity is distinct
+from the reconstruction of the historical circumstances
+under which the original content was created or captured.
+
 ## References
 
 ::: {#refs}

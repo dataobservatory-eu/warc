@@ -292,3 +292,39 @@ For an explanation of the relationship between archived
 content and recovered files, see
 [From archived payloads to digital instantiations](understanding.html#from-archived-payloads-to-digital-instantiations).
 
+
+## Documenting extraction provenance
+
+Extracting an archival package is a new activity in
+the history of its digital resources.
+
+The `extract_wacz()` function can document this activity
+using machine-readable provenance statements.
+
+```{r extract-with-provenance}
+documented_dir <- extract_wacz(
+  archive,
+  provenance = TRUE
+)
+```
+
+The provenance statements are stored separately from
+the original package constituents.
+
+```{r provenance-file}
+provenance_file <- file.path(
+  documented_dir, ".warc", "provenance.nt"
+)
+
+head(readLines(provenance_file), 10)
+```
+
+The provenance is expressed in RDF using the N-Triples
+serialisation format.
+
+Documenting the extraction activity does not modify
+the original archival package.
+
+For an explanation of the underlying documentary
+model, see
+[Documenting archival provenance](understanding.html#documenting-archival-provenance).
