@@ -8,7 +8,7 @@
   "codeRepository": "https://github.com/dataobservatory-eu/warc",
   "issueTracker": "https://github.com/dataobservatory-eu/warc/issues",
   "license": "https://spdx.org/licenses/GPL-3.0",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "programmingLanguage": {
     "@type": "ComputerLanguage",
     "name": "R",
@@ -146,7 +146,7 @@
     },
     "SystemRequirements": null
   },
-  "fileSize": "3303.458KB",
+  "fileSize": "4812.298KB",
   "citation": [
     {
       "@type": "SoftwareSourceCode",
@@ -161,7 +161,7 @@
       ],
       "name": "warc: Observation, Verification and Recovery of Web Archives",
       "url": "https://warc.dataobservatory.eu/",
-      "description": "R package version 0.1.1"
+      "description": "R package version 0.1.2"
     },
     {
       "@type": "CreativeWork",
