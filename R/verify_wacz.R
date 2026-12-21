@@ -30,7 +30,6 @@
 #'
 #' # Examine the overall fixity verification result.
 #' verification$valid
-
 verify_wacz <- function(file) {
   # Observe declarations independently of materialisation.
   observation <- observe_wacz(file)

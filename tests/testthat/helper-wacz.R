@@ -138,3 +138,31 @@ create_verifiable_wacz_fixture <- function(corrupt = FALSE) {
 
   fixture
 }
+
+create_wacz_pages_fixture <- function(lines = NULL) {
+  root <- tempfile("wacz-pages-")
+  dir.create(root)
+
+  on.exit(unlink(root, recursive = TRUE), add = TRUE)
+
+  writeLines(
+    '{"profile":"data-package","wacz_version":"1.1.1"}',
+    file.path(root, "datapackage.json")
+  )
+
+  if (!is.null(lines)) {
+    dir.create(file.path(root, "pages"))
+    writeLines(lines, file.path(root, "pages", "pages.jsonl"))
+  }
+
+  fixture <- tempfile(fileext = ".wacz")
+
+  zip::zipr(
+    zipfile = fixture,
+    files = list.files(root, recursive = TRUE),
+    root = root,
+    mode = "mirror"
+  )
+
+  fixture
+}
