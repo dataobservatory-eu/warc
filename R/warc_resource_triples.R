@@ -60,7 +60,7 @@ warc_resource_triples <- function(
       n_triple(archived_record, "a", paste0(prov, "Entity")),
       n_triple(
         archived_record,
-        paste0(prov, "wasDerivedFrom"),
+        paste0("http://purl.org/dc/terms/", "isPartOf"),
         source_id
       ),
       n_triple(
