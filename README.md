@@ -29,46 +29,107 @@ pak::pak("dataobservatory-eu/warc")
 
 ## Getting started
 
-The [Dēliņi Collection experimental web
-archives](https://doi.org/10.5281/zenodo.25466831) provide documented
-research materials for demonstrating and testing the package.
+The package includes an authentic web archive of the [minimal Dēliņi
+Collection website](https://demo.reprex.nl/collections/delini-minimal/),
+consisting of two HTML pages, a stylesheet and a photograph.
 
-Download the WACZ archive of collection version 0.1.0:
+The bundled archive was created with ArchiveWeb.page and contains
+captured web resources, supplementary visual representations and
+archival metadata.
+
+### Observe and verify the archive
 
 ``` r
 library(warc)
 
-wacz_file <- tempfile(fileext = ".wacz")
-
-download.file(
-  url = paste0(
-    "https://zenodo.org/records/25466832/files/",
-    "d%C4%93li%C5%86i-collection-v010.wacz?download=1"
-  ),
-  destfile = wacz_file,
-  mode = "wb"
-)
+wacz_file <- warc_example("delini-minimal.wacz")
 
 observation <- observe_wacz(wacz_file)
-verification <- verify_wacz(wacz_file)
+observation$inventory
+#>                      Name Length                Date
+#> 1       pages/pages.jsonl   1211 2026-12-21 16:56:00
+#> 2    archive/data.warc.gz 245274 2026-12-21 16:56:00
+#> 3       indexes/index.cdx   4117 2026-12-21 16:56:00
+#> 4        datapackage.json    829 2026-12-21 16:56:00
+#> 5 datapackage-digest.json    677 2026-12-21 16:56:00
 
+verification <- verify_wacz(wacz_file)
 verification$valid
+#> [1] TRUE
 ```
 
-Extract the archival constituents and recover the captured content:
+### Inspect the captured pages
+
+``` r
+pages <- read_wacz_pages(wacz_file)
+pages$pages[, c("url", "ts")]
+#>                                                            url
+#> 1 https://demo.reprex.nl/collections/delini-minimal/about.html
+#> 2 https://demo.reprex.nl/collections/delini-minimal/index.html
+#>                         ts
+#> 1 2026-12-21T15:59:56.897Z
+#> 2 2026-12-21T15:59:54.980Z
+```
+
+### Extract the archival constituents
 
 ``` r
 destination <- extract_wacz(
   file = wacz_file,
   provenance = TRUE
 )
+#> Extraction provenance written to: C:/Users/DanielAntal/AppData/Local/Temp/Rtmp2R3M8U/wacz-35cc7988334d/.warc/provenance.nt
 
 warc_file <- file.path(destination, "archive", "data.warc.gz")
 
+record_verification <- verify_warc(warc_file)
+
+table(record_verification$block_valid, useNA = "always")
+#> 
+#> TRUE <NA> 
+#>   16    1
+table(record_verification$payload_valid, useNA = "always")
+#> 
+#> TRUE <NA> 
+#>    9    8
+```
+
+### Recover the captured website
+
+``` r
 resources <- extract_warc_content(warc_file)
 
-head(resources)
+knitr::kable(
+  resources[, c("relative_path", "media_type", "bytes")]
+)
 ```
+
+| relative_path | media_type | bytes |
+|:---|:---|---:|
+| content/demo.reprex.nl/collections/delini-minimal/about.html | text/html | 1127 |
+| content/demo.reprex.nl/collections/delini-minimal/assets/farmhouse.jpg | image/jpeg | 25438 |
+| content/demo.reprex.nl/collections/delini-minimal/index.html | text/html | 431 |
+| content/demo.reprex.nl/collections/delini-minimal/style.css | text/css | 164 |
+| errors/demo.reprex.nl/favicon.ico | text/html | 1251 |
+| thumbnails/demo.reprex.nl/collections/delini-minimal/about.png | image/png | 24124 |
+| thumbnails/demo.reprex.nl/collections/delini-minimal/index.png | image/png | 17452 |
+| views/demo.reprex.nl/collections/delini-minimal/about.png | image/png | 101333 |
+| views/demo.reprex.nl/collections/delini-minimal/index.png | image/png | 115760 |
+
+The recovered resources include the original photographic representation
+captured from the website.
+
+<img src="C:/Users/DanielAntal/AppData/Local/Temp/Rtmp2R3M8U/warc-content-35cc26c6dbe/content/demo.reprex.nl/collections/delini-minimal/assets/farmhouse.jpg" alt="" width="50%" />
+
+The photograph is a low-resolution representation published on the
+experimental website, rather than the original photographic file.
+
+For a more detailed introduction, see:
+
+- [Getting Started with Web
+  Archives](https://warc.dataobservatory.eu/articles/intro.html).
+- [Understanding Web
+  Archives](https://warc.dataobservatory.eu/articles/understanding.html).
 
 ## Scope
 
@@ -147,7 +208,7 @@ To cite the software and the accompanying experimental research dataset,
 please use the following references:
 
 Antal D (2026). *warc: Observation, Verification and Recovery of Web
-Archives*. R package version 0.1.1, <https://warc.dataobservatory.eu/>.
+Archives*. R package version 0.1.2, <https://warc.dataobservatory.eu/>.
 
 Antal D (2026). “Dēliņi Collection: Experimental Web Archives in WARC
 1.0, WARC 1.1 and WACZ Formats.” <doi:10.5281/zenodo.25466831>

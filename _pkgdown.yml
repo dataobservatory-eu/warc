@@ -10,13 +10,13 @@ template:
 home:
   title: WARC
   description: >
-    Observation, verification and recovery of web archives
-    in R.
-
-navbar:
-  structure:
-    left: [intro, reference, articles, news]
-    right: [github]
+    Observation, verification, recovery and archival
+    description of web archives in R.
+  links:
+    - text: Reference web archives
+      href: https://github.com/dataobservatory-eu/warcexamples
+    - text: Dēliņi archival examples on Zenodo
+      href: https://doi.org/10.5281/zenodo.25466831
 
 authors:
   Daniel Antal:
@@ -24,21 +24,51 @@ authors:
   Reprex:
     href: https://reprex.nl/
 
+navbar:
+  structure:
+    left: [intro, reference, articles, news]
+    right: [search, github]
+  components:
+    intro:
+      text: Get started
+      href: articles/intro.html
+    articles:
+      text: Articles
+      menu:
+        - text: Getting started
+          href: articles/intro.html
+        - text: Understanding web archives
+          href: articles/understanding.html
+
+articles:
+  - title: Introduction
+    contents:
+      - intro
+      - understanding
+
 reference:
+  - title: Example archives
+    desc: >
+      Access bundled reference materials.
+    contents:
+      - warc_example
 
   - title: Observation
     desc: >
-      Observe archival containers and their declared
-      documentary structures.
+      Observe archival containers, records, page inventories
+      and capture indexes without modifying their contents.
     contents:
       - observe_wacz
       - observe_warc
+      - read_wacz_pages
+      - read_wacz_index
 
   - title: Verification
     desc: >
-      Verify declared archival fixity information.
+      Verify declared package, record and payload fixity.
     contents:
       - verify_wacz
+      - verify_warc
 
   - title: Extraction and recovery
     desc: >

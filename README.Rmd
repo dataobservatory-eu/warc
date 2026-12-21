@@ -36,33 +36,38 @@ pak::pak("dataobservatory-eu/warc")
 
 ## Getting started
 
-The [Dēliņi Collection experimental web archives](https://doi.org/10.5281/zenodo.25466831) provide documented research materials for demonstrating and testing the package.
+The package includes an authentic web archive of the
+[minimal Dēliņi Collection website](https://demo.reprex.nl/collections/delini-minimal/),
+consisting of two HTML pages, a stylesheet and a photograph.
 
-Download the WACZ archive of collection version 0.1.0:
+The bundled archive was created with ArchiveWeb.page and contains
+captured web resources, supplementary visual representations and
+archival metadata.
 
-```{r, eval = FALSE}
+### Observe and verify the archive
+
+```{r}
 library(warc)
 
-wacz_file <- tempfile(fileext = ".wacz")
-
-download.file(
-  url = paste0(
-    "https://zenodo.org/records/25466832/files/",
-    "d%C4%93li%C5%86i-collection-v010.wacz?download=1"
-  ),
-  destfile = wacz_file,
-  mode = "wb"
-)
+wacz_file <- warc_example("delini-minimal.wacz")
 
 observation <- observe_wacz(wacz_file)
-verification <- verify_wacz(wacz_file)
+observation$inventory
 
+verification <- verify_wacz(wacz_file)
 verification$valid
 ```
 
-Extract the archival constituents and recover the captured content:
+### Inspect the captured pages
 
-```{r, eval = FALSE}
+```{r}
+pages <- read_wacz_pages(wacz_file)
+pages$pages[, c("url", "ts")]
+```
+
+### Extract the archival constituents
+
+```{r}
 destination <- extract_wacz(
   file = wacz_file,
   provenance = TRUE
@@ -70,10 +75,48 @@ destination <- extract_wacz(
 
 warc_file <- file.path(destination, "archive", "data.warc.gz")
 
+record_verification <- verify_warc(warc_file)
+
+table(record_verification$block_valid, useNA = "always")
+table(record_verification$payload_valid, useNA = "always")
+```
+
+### Recover the captured website
+
+```{r}
 resources <- extract_warc_content(warc_file)
 
-head(resources)
+knitr::kable(
+  resources[, c("relative_path", "media_type", "bytes")]
+)
 ```
+
+The recovered resources include the original photographic
+representation captured from the website.
+
+```{r recovered-photograph, echo = FALSE, out.width = "50%"}
+photographs <- resources[
+  resources$media_type %in% "image/jpeg",
+]
+
+knitr::include_graphics(
+  normalizePath(
+    photographs$path[1],
+    winslash = "/",
+    mustWork = TRUE
+  ),
+  rel_path = FALSE
+)
+```
+
+The photograph is a low-resolution representation published on
+the experimental website, rather than the original photographic file.
+
+For a more detailed introduction, see:
+
+- [Getting Started with Web Archives](https://warc.dataobservatory.eu/articles/intro.html).
+- [Understanding Web Archives](https://warc.dataobservatory.eu/articles/understanding.html).
+
 
 ## Scope
 
