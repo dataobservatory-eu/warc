@@ -30,10 +30,11 @@ Supports uncompressed and gzip-compressed WARC archives.
 Extracted resources are arranged according to their target URIs
 and resource categories.
 
-Repeated captures with identical target URIs, extraction
-paths and payload bytes are materialised only once.
+Repeated captures with identical target URIs and payload
+bytes are materialised only once.
 Each source record retains a separate inventory entry.
-Conflicting extraction paths cause an error.
+Conflicting extraction paths are resolved by appending
+the source record position to the filename.
 
 Revisit resolution, segmented records, transfer decoding
 and extraction provenance are not currently supported.

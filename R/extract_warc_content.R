@@ -17,10 +17,11 @@
 #'   Multiple records may refer to the same materialised file.
 #'
 #' @details
-#'   Repeated captures with identical target URIs, extraction
-#'   paths and payload bytes are materialised only once.
+#'   Repeated captures with identical target URIs and payload
+#'   bytes are materialised only once.
 #'   Each source record retains a separate inventory entry.
-#'   Conflicting extraction paths cause an error.
+#'   Conflicting extraction paths are resolved by appending
+#'   the source record position to the filename.
 #'
 #'   Revisit resolution, segmented records, transfer decoding
 #'   and extraction provenance are not currently supported.
@@ -57,8 +58,8 @@
 #' # Remove temporary extraction directories.
 #' unlink(c(destination, content_dir), recursive = TRUE)
 extract_warc_content <- function(
-  file,
-  destination = tempfile("warc-content-", tmpdir = tempdir())
+    file,
+    destination = tempfile("warc-content-", tmpdir = tempdir())
 ) {
   file <- normalizePath(file, winslash = "/", mustWork = TRUE)
 
@@ -67,7 +68,6 @@ extract_warc_content <- function(
   }
 
   # Prevent extraction into an existing populated directory.
-
   if (dir.exists(destination)) {
     if (length(list.files(destination, all.files = TRUE, no.. = TRUE))) {
       stop("Extraction directory must be empty.", call. = FALSE)
@@ -84,7 +84,6 @@ extract_warc_content <- function(
   )
 
   # Detect the physical representation of the archive.
-
   signature <- readBin(file, what = "raw", n = 2L)
   compressed <- identical(signature, as.raw(c(31, 139)))
 
@@ -96,6 +95,15 @@ extract_warc_content <- function(
 
   on.exit(close(con), add = TRUE)
 
+  total <- length(observe_warc(file)$records)
+
+  pb <- utils::txtProgressBar(
+    min = 0,
+    max = max(1L, total),
+    style = 3
+  )
+
+  on.exit(close(pb), add = TRUE)
   inventory <- list()
   position <- 0L
 
@@ -110,6 +118,8 @@ extract_warc_content <- function(
 
     block <- read_warc_block(con, header$content_length)
 
+    utils::setTxtProgressBar(pb, position)
+
     record_type <- warc_header_value(header$headers, "WARC-Type")
 
     if (!record_type %in% c("response", "resource")) {
@@ -121,7 +131,6 @@ extract_warc_content <- function(
     capture_date <- warc_header_value(header$headers, "WARC-Date")
 
     # Separate HTTP encapsulation from directly archived content.
-
     if (record_type == "response") {
       response <- read_http_payload(block)
       payload <- response$payload
@@ -133,12 +142,20 @@ extract_warc_content <- function(
       status_line <- NA_character_
     }
 
-    # Reconstruct the contextual arrangement of captured resources.
-
+    # Arrange captured resources without overwriting content.
     relative_path <- warc_content_path(
       target_uri = target_uri,
       media_type = media_type,
       status_line = status_line
+    )
+
+    relative_path <- resolve_warc_content_path(
+      destination = destination,
+      relative_path = relative_path,
+      target_uri = target_uri,
+      payload = payload,
+      position = position,
+      inventory = inventory
     )
 
     path <- file.path(destination, relative_path)
@@ -150,46 +167,8 @@ extract_warc_content <- function(
       }
     }
 
-    # Preserve repeated captures without overwriting content.
-
-    if (dir.exists(path)) {
-      stop(
-        paste("Extraction path collision:", relative_path),
-        call. = FALSE
-      )
-    }
-
-    if (file.exists(path)) {
-      same_resource <- any(vapply(
-        inventory,
-        function(entry) {
-          identical(entry$relative_path, relative_path) &&
-            !is.na(target_uri) &&
-            identical(entry$target_uri, target_uri)
-        },
-        logical(1)
-      ))
-
-      if (!same_resource || file.size(path) != length(payload)) {
-        stop(
-          paste("Extraction path collision:", relative_path),
-          call. = FALSE
-        )
-      }
-
-      existing <- readBin(
-        path,
-        what = "raw",
-        n = length(payload)
-      )
-
-      if (!identical(existing, payload)) {
-        stop(
-          paste("Extraction path collision:", relative_path),
-          call. = FALSE
-        )
-      }
-    } else {
+    # Materialise content unless already recovered.
+    if (!file.exists(path)) {
       writeBin(payload, path)
     }
 

@@ -22,6 +22,10 @@ importFrom(ntriples,
   n_triple,
   n_triples
 )
+importFrom(tools,
+  file_ext,
+  file_path_sans_ext
+)
 importFrom(utils,
   head,
   tail,
