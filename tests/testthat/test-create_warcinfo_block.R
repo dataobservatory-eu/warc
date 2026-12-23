@@ -1,5 +1,5 @@
 test_that("archive information is serialised correctly", {
-  block <- warc_warcinfo_block(c(
+  block <- create_warcinfo_block(c(
     software = "warc 0.1.2",
     format = "WARC File Format 1.1",
     conformsTo = "ISO 28500:2017"
@@ -15,8 +15,8 @@ test_that("archive information is serialised correctly", {
 })
 
 test_that("invalid archive information is rejected", {
-  expect_error(warc_warcinfo_block("unnamed"))
-  expect_error(warc_warcinfo_block(c(software = NA_character_)))
-  expect_error(warc_warcinfo_block(c(software = "a\r\nb")))
-  expect_error(warc_warcinfo_block(c("bad:name" = "value")))
+  expect_error(create_warcinfo_block("unnamed"))
+  expect_error(create_warcinfo_block(c(software = NA_character_)))
+  expect_error(create_warcinfo_block(c(software = "a\r\nb")))
+  expect_error(create_warcinfo_block(c("bad:name" = "value")))
 })

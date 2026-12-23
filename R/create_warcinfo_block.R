@@ -9,7 +9,7 @@
 #' @keywords internal
 #' @noRd
 
-warc_warcinfo_block <- function(fields) {
+create_warcinfo_block <- function(fields) {
   if (!is.character(fields) ||
     !length(fields) ||
     is.null(names(fields)) ||
