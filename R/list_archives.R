@@ -40,20 +40,18 @@
 #' @examples
 #' list_archives(warc_example("delini-minimal.wacz"))
 list_archives <- function(file) {
-
   if (!is.character(file) || length(file) != 1L ||
-      is.na(file) || !nzchar(file)) {
+    is.na(file) || !nzchar(file)) {
     stop("file must be a non-empty character scalar.",
-         call. = FALSE
+      call. = FALSE
     )
   }
 
   inspection <- inspect_archive(file)
 
-  if (!inspection$valid ||
-      !identical(inspection$format, "wacz")) {
-    stop("list_archives() requires a valid WACZ package.",
-         call. = FALSE
+  if (!inspection$valid) {
+    stop("Not a recognised, structurally readable web archive.",
+      call. = FALSE
     )
   }
 

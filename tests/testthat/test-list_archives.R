@@ -33,33 +33,18 @@ test_that("missing resource declarations are rejected", {
   )
 })
 
-
-test_that("standalone WARC archives are rejected", {
-  file <- withr::local_tempfile(fileext = ".warc")
-
-  writeBin(
-    create_warc_record(charToRaw("Example content")),
-    file
-  )
-
-  expect_error(
-    list_archives(file),
-    "requires a valid WACZ package"
-  )
-})
-
 test_that("unsupported and missing files are rejected", {
   file <- withr::local_tempfile()
   writeLines("Ordinary text", file)
 
   expect_error(
     list_archives(file),
-    "requires a valid WACZ package"
+    "Not a recognised, structurally readable web archive"
   )
 
   expect_error(
     list_archives(tempfile()),
-    "requires a valid WACZ package"
+    "Not a recognised, structurally readable web archive"
   )
 })
 
