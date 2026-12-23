@@ -1,7 +1,7 @@
 test_that("resource headers preserve identity and fixity", {
   block <- charToRaw("abc")
 
-  headers <- warc_resource_headers(
+  headers <- create_resource_headers(
     block = block,
     target_uri = "https://example.org/resource",
     media_type = "text/plain",
