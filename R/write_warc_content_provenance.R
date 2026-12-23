@@ -17,16 +17,16 @@
 #' @noRd
 
 write_warc_content_provenance <- function(
-    source,
-    destination,
-    resources,
-    activity_id,
-    started_at,
-    completed_at,
-    record_set_id = NULL,
-    storage_id = NULL,
-    environment_id = NULL,
-    curator_id = NULL
+  source,
+  destination,
+  resources,
+  activity_id,
+  started_at,
+  completed_at,
+  record_set_id = NULL,
+  storage_id = NULL,
+  environment_id = NULL,
+  curator_id = NULL
 ) {
   rico <- "https://www.ica.org/standards/RiC/ontology#"
   prov <- "http://www.w3.org/ns/prov#"
@@ -34,11 +34,13 @@ write_warc_content_provenance <- function(
 
   source <- normalizePath(source, winslash = "/", mustWork = TRUE)
   destination <- normalizePath(
-    destination, winslash = "/", mustWork = TRUE
+    destination,
+    winslash = "/", mustWork = TRUE
   )
 
   paths <- normalizePath(
-    resources$path, winslash = "/", mustWork = TRUE
+    resources$path,
+    winslash = "/", mustWork = TRUE
   )
 
   prefix <- paste0(sub("/$", "", destination), "/")

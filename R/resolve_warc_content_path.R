@@ -16,18 +16,19 @@
 #' @noRd
 
 resolve_warc_content_path <- function(
-    destination, relative_path, target_uri,
-    payload, position, inventory
+  destination, relative_path, target_uri,
+  payload, position, inventory
 ) {
   # Reuse an identical previously extracted resource.
   for (entry in inventory) {
     if (!is.na(target_uri) &&
-        identical(entry$target_uri, target_uri) &&
-        file.exists(entry$path) &&
-        !dir.exists(entry$path) &&
-        file.size(entry$path) == length(payload)) {
+      identical(entry$target_uri, target_uri) &&
+      file.exists(entry$path) &&
+      !dir.exists(entry$path) &&
+      file.size(entry$path) == length(payload)) {
       existing <- readBin(
-        entry$path, "raw", n = length(payload)
+        entry$path, "raw",
+        n = length(payload)
       )
 
       if (identical(existing, payload)) {
