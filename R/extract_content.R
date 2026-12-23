@@ -52,6 +52,8 @@ extract_content <- function(
     )
   }
 
+  report_archive_inspection(inspection)
+
   format <- inspection$format
 
   switch(format,
