@@ -8,7 +8,8 @@ test_that("warcinfo headers describe archive information", {
     block = block,
     record_id = "urn:uuid:00000000-0000-4000-8000-000000000001",
     record_date = as.POSIXct(
-      "2026-12-23 12:00:00", tz = "UTC"
+      "2026-12-23 12:00:00",
+      tz = "UTC"
     )
   )
 

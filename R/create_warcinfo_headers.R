@@ -14,24 +14,25 @@
 #' @noRd
 
 create_warcinfo_headers <- function(
-    block,
-    record_id,
-    record_date) {
+  block,
+  record_id,
+  record_date
+) {
   if (!is.raw(block)) {
     stop("block must be a raw vector.", call. = FALSE)
   }
 
   if (!is.character(record_id) ||
-      length(record_id) != 1L ||
-      is.na(record_id) ||
-      !grepl("^[A-Za-z][A-Za-z0-9+.-]*:", record_id) ||
-      grepl("[[:space:]<>]", record_id)) {
+    length(record_id) != 1L ||
+    is.na(record_id) ||
+    !grepl("^[A-Za-z][A-Za-z0-9+.-]*:", record_id) ||
+    grepl("[[:space:]<>]", record_id)) {
     stop("Expected an absolute record URI.", call. = FALSE)
   }
 
   if (!inherits(record_date, "POSIXct") ||
-      length(record_date) != 1L ||
-      !is.finite(as.numeric(record_date))) {
+    length(record_date) != 1L ||
+    !is.finite(as.numeric(record_date))) {
     stop("Invalid record creation time.", call. = FALSE)
   }
 
