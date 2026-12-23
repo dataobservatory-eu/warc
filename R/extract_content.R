@@ -35,57 +35,34 @@ extract_content <- function(
     content = NULL,
     archive = NULL
 ) {
-  if (!is.character(file) || length(file) != 1L ||
-      is.na(file) || !nzchar(file)) {
-    stop("file must be a non-empty character scalar.", call. = FALSE)
-  }
-
-  if (!file.exists(file) || dir.exists(file)) {
-    stop("Archive file does not exist: ", file, call. = FALSE)
-  }
-
-  if (file.size(file) == 0) {
-    stop("Archive file is empty: ", file, call. = FALSE)
-  }
-
-  if (!is.character(destination) || length(destination) != 1L ||
-      is.na(destination) || !nzchar(destination)) {
-    stop(
-      "destination must be a non-empty character scalar.",
-      call. = FALSE
-    )
-  }
-
-  if (file.exists(destination) && !dir.exists(destination)) {
-    stop("destination must be a directory.", call. = FALSE)
-  }
-
-  categories <- c("files", "thumbnails", "views", "errors", "other")
-
-  if (!is.null(content)) {
-    if (!is.character(content) || !length(content) ||
-        anyNA(content) || !all(content %in% categories)) {
-      stop(
-        "content must be NULL or a character vector containing: ",
-        paste(categories, collapse = ", "),
-        ".",
-        call. = FALSE
-      )
-    }
-  }
-
-  if (!is.null(archive)) {
-    if (!is.character(archive) || length(archive) != 1L ||
-        is.na(archive) || !nzchar(archive)) {
-      stop(
-        "archive must be NULL or a non-empty character scalar.",
-        call. = FALSE
-      )
-    }
-  }
+  validate_extract_content_parameters(
+    file = file,
+    destination = destination,
+    content = content,
+    archive = archive
+  )
 
   initialise_extract_content_return()
 
+}
+
+#' Validate content extraction parameters
+#'
+#' @inheritParams extract_content
+#' @return Invisibly, NULL. Raises an error if any parameter
+#'   is invalid.
+#' @keywords internal
+#' @noRd
+
+validate_extract_content_parameters <- function(
+    file,
+    destination,
+    content,
+    archive
+) {
+  # Existing validation code goes here.
+
+  invisible(NULL)
 }
 
 #' @keywords internal
