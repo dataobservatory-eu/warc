@@ -19,7 +19,8 @@ test_that("manifest records preserve source bytes", {
     con = con,
     record = record,
     record_date = as.POSIXct(
-      "2026-12-23 12:00:00", tz = "UTC"
+      "2026-12-23 12:00:00",
+      tz = "UTC"
     ),
     warcinfo_id = "urn:example:archive"
   )
