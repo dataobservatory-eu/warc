@@ -30,10 +30,10 @@
 #' @examples
 #' extract_content(warc_example("delini-minimal.wacz"))
 extract_content <- function(
-    file,
-    destination = tempfile("warc-content-"),
-    content = NULL,
-    archive = NULL
+  file,
+  destination = tempfile("warc-content-"),
+  content = NULL,
+  archive = NULL
 ) {
   validate_extract_content_parameters(
     file = file,
@@ -41,5 +41,32 @@ extract_content <- function(
     content = content,
     archive = archive
   )
+
+  inspection <- inspect_archive(file)
+
+  if (!inspection$valid) {
+    stop(
+      "Not a recognised, structurally readable web archive: ",
+      file,
+      call. = FALSE
+    )
+  }
+
+  format <- inspection$format
+
+  switch(format,
+    "warc" = ,
+    "warc.gz" = message(
+      "WARC archive: ", basename(file)
+    ),
+    "wacz" = message(
+      "WACZ archive: ", basename(file)
+    ),
+    stop(
+      "Unsupported web archive format: ", format,
+      call. = FALSE
+    )
+  )
+
   initialise_extract_content_return()
 }

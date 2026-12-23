@@ -7,12 +7,68 @@
 #' @noRd
 
 validate_extract_content_parameters <- function(
-    file,
-    destination,
-    content,
-    archive
+  file,
+  destination,
+  content,
+  archive
 ) {
-  # Existing validation code goes here.
+  if (!is.character(file) || length(file) != 1L ||
+    is.na(file) || !nzchar(file)) {
+    stop("file must be a non-empty character scalar.",
+      call. = FALSE
+    )
+  }
+
+  if (!file.exists(file) || dir.exists(file)) {
+    stop("Archive file does not exist: ", file, call. = FALSE)
+  }
+
+  size <- file.size(file)
+
+  if (is.na(size)) {
+    stop("Cannot determine archive file size: ", file,
+      call. = FALSE
+    )
+  }
+
+  if (size == 0) {
+    stop("Archive file is empty: ", file, call. = FALSE)
+  }
+
+  if (!is.character(destination) || length(destination) != 1L ||
+    is.na(destination) || !nzchar(destination)) {
+    stop("destination must be a non-empty character scalar.",
+      call. = FALSE
+    )
+  }
+
+  if (file.exists(destination) && !dir.exists(destination)) {
+    stop("destination must be a directory.", call. = FALSE)
+  }
+
+  categories <- c("files", "thumbnails", "views", "errors", "other")
+
+  if (!is.null(content)) {
+    if (!is.character(content) || !length(content) ||
+      anyNA(content) || !all(content %in% categories)) {
+      stop(
+        "content must be NULL or a character vector containing: ",
+        paste(categories, collapse = ", "),
+        ".",
+        call. = FALSE
+      )
+    }
+  }
+
+  if (!is.null(archive)) {
+    if (!is.character(archive) || length(archive) != 1L ||
+      is.na(archive) || !nzchar(archive)) {
+      stop(
+        "archive must be NULL or a non-empty character scalar.",
+        call. = FALSE
+      )
+    }
+  }
 
   invisible(NULL)
 }
