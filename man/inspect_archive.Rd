@@ -11,19 +11,46 @@ inspect_archive(file)
 }
 \value{
 A data frame with one row per supplied file
-and columns filename, format, archive_date, size,
-size_label and valid.
+and the following columns:
+\describe{
+\item{filename}{Character. Filename without its
+directory path.}
+\item{format}{Character. Recognised archive format:
+\code{"warc"}, \code{"warc.gz"} or \code{"wacz"}.
+\code{NA} if the format cannot be recognised.}
+\item{valid}{Logical. Whether the archive passed
+basic structural inspection.}
+\item{size}{Numeric. File size in bytes.}
+\item{size_label}{Character. Human-readable file size
+expressed in IEC binary units (B, KiB, MiB, GiB
+or TiB), rounded to two decimal places.}
+\item{archive_date}{POSIXct. Declared archival date
+in UTC, or \code{NA} if unavailable.}
+}
 }
 \description{
 Inspect the format, declared archival date, file size
 and basic structural validity of local web archives.
 }
 \details{
-The archival date is a declared date, expressed
-in UTC. File sizes are recorded in bytes and formatted
-using IEC binary units. Basic validation does not
-establish fixity or full standards conformance.
+The archival date is obtained from the \code{created} field
+of the WACZ data package manifest or the \code{WARC-Date}
+header of the initial WARC record if it is a warcinfo
+record. Filesystem timestamps are not substituted for
+missing archival dates.
+
+Basic structural inspection does not establish fixity,
+authenticity, content recoverability or full conformance
+with the relevant archive specifications.
+
+Input order and duplicate entries are preserved.
+Unrecognised, missing and unreadable files are retained
+in the inventory with \code{valid = FALSE}.
 }
 \examples{
 inspect_archive(warc_example("delini-minimal.wacz"))
+}
+\seealso{
+\code{\link[=observe_warc]{observe_warc()}}, \code{\link[=observe_wacz]{observe_wacz()}},
+\code{\link[=verify_warc]{verify_warc()}}, \code{\link[=verify_wacz]{verify_wacz()}}, \code{\link[=extract_content]{extract_content()}}.
 }
