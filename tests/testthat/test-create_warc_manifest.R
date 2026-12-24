@@ -1,3 +1,4 @@
+library(warc)
 devtools::load_all()
 
 source_dir <- system.file(
@@ -12,9 +13,15 @@ dir.create(storage_root)
 file.copy(source_dir, storage_root, recursive = TRUE)
 
 manifest <- create_warc_manifest(
-  storage_root = storage_root,
-  rel_root = "delini-minimal"
+  collection_root = system.file(
+    "extdata", "delini-minimal",
+    package = "warc",
+    mustWork = TRUE
+  ),
+  prefix = "https://demo.reprex.nl/collections/delini-minimal/"
 )
+
+manifest
 
 manifest
 str(manifest)

@@ -1,0 +1,15 @@
+body {
+  font-family: sans-serif;
+  max-width: 640px;
+  margin: 2rem auto;
+  padding: 1rem;
+}
+
+img {
+  max-width: 160px;
+  height: auto;
+}
+
+figure {
+  margin: 0;
+}

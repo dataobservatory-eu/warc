@@ -4,55 +4,30 @@
 \alias{create_warc_manifest}
 \title{Create a WARC Resource Manifest}
 \usage{
-create_warc_manifest(storage_root, rel_root = ".")
+create_warc_manifest(
+  collection_root = ".",
+  prefix = NULL,
+  namespace = NULL,
+  uuid = FALSE
+)
 }
 \arguments{
-\item{storage_root}{Character scalar identifying the root
-directory of the local storage environment.}
+\item{collection_root}{Path to the curated collection directory.
+Absolute and relative paths are accepted.}
 
-\item{rel_root}{Character scalar identifying the curatorial
-directory relative to \code{storage_root}. Defaults to
-the storage root itself.}
+\item{prefix}{Optional URI prefix appended to relative file paths.}
+
+\item{namespace}{Optional URI namespace for manually assigned
+local identifiers.}
+
+\item{uuid}{Logical. Generate UUID URNs for the resources?}
 }
 \value{
-A data.frame suitable for \code{\link{write_warc}},
-including paths relative to the curatorial directory.
+A data frame with relative paths, file extensions,
+inferred media types and resource identifiers.
+The collection root and relative root are retained as attributes.
 }
 \description{
-Create an editable manifest of resources arranged within
-a curatorial directory for archival packaging.
-}
-\details{
-Resources are discovered recursively within the selected
-curatorial directory. Their relative paths preserve the
-filesystem arrangement independently of the storage location.
-
-Resource identifiers are initially allocated as UUID URNs
-and may be replaced with existing identifiers during review.
-Resource identifiers are distinct from WARC record identifiers.
-
-Media types are inferred from filename extensions and may
-be reviewed or replaced before writing the archive.
-}
-\examples{
-source_dir <- system.file(
-  "extdata", "delini-minimal",
-  package = "warc",
-  mustWork = TRUE
-)
-
-storage_root <- tempfile("warc-")
-dir.create(storage_root)
-
-file.copy(source_dir, storage_root, recursive = TRUE)
-
-manifest <- create_warc_manifest(
-  storage_root = storage_root,
-  rel_root = "delini-minimal"
-)
-
-manifest
-
-unlink(storage_root, recursive = TRUE)
-
+Create an editable inventory of resources arranged in a curated
+collection directory.
 }

@@ -1,124 +1,86 @@
 #' Create a WARC Resource Manifest
 #'
-#' Create an editable manifest of resources arranged within
-#' a curatorial directory for archival packaging.
+#' Create an editable inventory of resources arranged in a curated
+#' collection directory.
 #'
-#' @param storage_root Character scalar identifying the root
-#'   directory of the local storage environment.
-#' @param rel_root Character scalar identifying the curatorial
-#'   directory relative to \code{storage_root}. Defaults to
-#'   the storage root itself.
+#' @param collection_root Path to the curated collection directory.
+#'   Absolute and relative paths are accepted.
+#' @param prefix Optional URI prefix appended to relative file paths.
+#' @param namespace Optional URI namespace for manually assigned
+#'   local identifiers.
+#' @param uuid Logical. Generate UUID URNs for the resources?
 #'
-#' @return A data.frame suitable for \code{\link{write_warc}},
-#'   including paths relative to the curatorial directory.
+#' @return A data frame with relative paths, file extensions,
+#'   inferred media types and resource identifiers.
+#'   The collection root and relative root are retained as attributes.
 #'
-#' @details
-#' Resources are discovered recursively within the selected
-#' curatorial directory. Their relative paths preserve the
-#' filesystem arrangement independently of the storage location.
-#'
-#' Resource identifiers are initially allocated as UUID URNs
-#' and may be replaced with existing identifiers during review.
-#' Resource identifiers are distinct from WARC record identifiers.
-#'
-#' Media types are inferred from filename extensions and may
-#' be reviewed or replaced before writing the archive.
-#'
-#' @examples
-#' source_dir <- system.file(
-#'   "extdata", "delini-minimal",
-#'   package = "warc",
-#'   mustWork = TRUE
-#' )
-#'
-#' storage_root <- tempfile("warc-")
-#' dir.create(storage_root)
-#'
-#' file.copy(source_dir, storage_root, recursive = TRUE)
-#'
-#' manifest <- create_warc_manifest(
-#'   storage_root = storage_root,
-#'   rel_root = "delini-minimal"
-#' )
-#'
-#' manifest
-#'
-#' unlink(storage_root, recursive = TRUE)
-#'
+#' @importFrom tools file_ext
 #' @importFrom uuid UUIDgenerate
 #' @export
-
 create_warc_manifest <- function(
-  storage_root,
-  rel_root = "."
+  collection_root = ".",
+  prefix = NULL,
+  namespace = NULL,
+  uuid = FALSE
 ) {
-  if (!is.character(storage_root) ||
-    length(storage_root) != 1L ||
-    is.na(storage_root) ||
-    !dir.exists(storage_root)) {
-    stop("storage_root must be an existing directory.",
+  if (!dir.exists(collection_root)) {
+    stop("The collection directory does not exist.", call. = FALSE)
+  }
+
+  if (sum(!is.null(prefix), !is.null(namespace), uuid) > 1L) {
+    stop(
+      "Use only one of prefix, namespace or uuid.",
       call. = FALSE
     )
   }
 
-  if (!is.character(rel_root) ||
-    length(rel_root) != 1L ||
-    is.na(rel_root) ||
-    !nzchar(rel_root) ||
-    grepl(
-      "^[/\\\\]|^[A-Za-z]:|(^|[/\\\\])\\.\\.($|[/\\\\])",
-      rel_root
-    )) {
-    stop("rel_root must be a relative directory path.",
-      call. = FALSE
-    )
-  }
-
-  storage_root <- normalizePath(
-    storage_root,
+  collection_root <- normalizePath(
+    collection_root,
     winslash = "/",
     mustWork = TRUE
   )
 
-  root <- file.path(storage_root, rel_root)
-
-  if (!dir.exists(root)) {
-    stop("The curatorial directory does not exist.",
-      call. = FALSE
-    )
-  }
-
-  root <- normalizePath(
-    root,
-    winslash = "/",
-    mustWork = TRUE
-  )
+  rel_root <- basename(collection_root)
 
   rel_path <- list.files(
-    path = root,
+    path = collection_root,
     recursive = TRUE,
-    full.names = FALSE,
     all.files = TRUE,
-    include.dirs = FALSE,
+    full.names = FALSE,
     no.. = TRUE
   )
 
-  if (!length(rel_path)) {
-    stop("The curatorial directory contains no files.",
-      call. = FALSE
+  identifier <- rep(NA_character_, length(rel_path))
+
+  if (!is.null(prefix)) {
+    identifier <- paste0(prefix, rel_path)
+  } else if (uuid) {
+    identifier <- paste0(
+      "urn:uuid:",
+      UUIDgenerate(n = length(rel_path))
     )
   }
 
   manifest <- data.frame(
     rel_path = rel_path,
-    file = file.path(root, rel_path),
-    target_uri = paste0(
-      "urn:uuid:",
-      UUIDgenerate(n = length(rel_path))
-    ),
+    extension = tolower(file_ext(rel_path)),
     media_type = guess_media_type(rel_path),
+    identifier = identifier,
     stringsAsFactors = FALSE
   )
 
-  prepare_warc_manifest(manifest)
+  attr(manifest, "collection_root") <- collection_root
+  attr(manifest, "rel_root") <- rel_root
+  attr(manifest, "namespace") <- namespace
+
+  message("Collection root: ", collection_root)
+  message("Relative root: ", rel_root)
+
+  if (anyNA(identifier)) {
+    message(
+      "Supply resource identifiers before writing the WARC archive."
+    )
+  }
+
+  manifest
 }
