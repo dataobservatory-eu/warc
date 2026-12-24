@@ -13,9 +13,14 @@ coverage](https://codecov.io/gh/dataobservatory-eu/warc/graph/badge.svg)](https:
 [![R-CMD-check](https://github.com/dataobservatory-eu/warc/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/dataobservatory-eu/warc/actions/workflows/R-CMD-check.yaml)
 <!-- badges: end -->
 
-The `warc` package provides tools for observing, verifying and
-recovering web archives in R, supporting reproducible research, digital
-preservation, documentary description and semantic interoperability.
+The `warc` package provides tools for observing, verifying, recovering
+and writing web archives in R. It supports reproducible and archivable
+research workflows, digital preservation, documentary description and
+semantic interoperability.
+
+The package connects computational research environments with
+established archival formats and facilitates the preparation of
+self-describing information packages.
 
 ## Installation
 
@@ -27,7 +32,7 @@ Install the package from
 pak::pak("dataobservatory-eu/warc")
 ```
 
-## Getting started
+## Reading web archives
 
 The package includes an authentic web archive of the [minimal Dēliņi
 Collection website](https://demo.reprex.nl/collections/delini-minimal/),
@@ -78,7 +83,6 @@ destination <- extract_wacz(
   file = wacz_file,
   provenance = TRUE
 )
-#> Extraction provenance written to: C:/Users/DanielAntal/AppData/Local/Temp/Rtmp2R3M8U/wacz-35cc7988334d/.warc/provenance.nt
 
 warc_file <- file.path(destination, "archive", "data.warc.gz")
 
@@ -116,33 +120,155 @@ knitr::kable(
 | views/demo.reprex.nl/collections/delini-minimal/about.png | image/png | 101333 |
 | views/demo.reprex.nl/collections/delini-minimal/index.png | image/png | 115760 |
 
-The recovered resources include the original photographic representation
-captured from the website.
+The recovered resources include the photographic representation captured
+from the website.
 
-<img src="C:/Users/DanielAntal/AppData/Local/Temp/Rtmp2R3M8U/warc-content-35cc26c6dbe/content/demo.reprex.nl/collections/delini-minimal/assets/farmhouse.jpg" alt="" width="50%" />
+<img src="C:/Users/DanielAntal/AppData/Local/Temp/RtmpAHM1zE/warc-content-61d86ce24197/content/demo.reprex.nl/collections/delini-minimal/assets/farmhouse.jpg" alt="" width="30%" />
 
 The photograph is a low-resolution representation published on the
 experimental website, rather than the original photographic file.
 
-For a more detailed introduction, see:
+For further information, see:
 
 - [Getting Started with Web
   Archives](https://warc.dataobservatory.eu/articles/intro.html).
 - [Understanding Web
   Archives](https://warc.dataobservatory.eu/articles/understanding.html).
 
+## Writing web archives
+
+The package can assemble local digital resources and their associated
+metadata into an uncompressed WARC 1.1 archive. This allows research
+outputs, documentary collections and their accompanying metadata to be
+packaged for preservation, exchange and subsequent reuse.
+
+### Prepare a collection manifest
+
+We use a temporary copy of the bundled website files to demonstrate the
+preparation of a collection without modifying the original example
+materials.
+
+``` r
+collection_root <- tempfile("collection-")
+dir.create(collection_root)
+
+file.copy(
+  list.files(
+    warc_example("delini-minimal"),
+    full.names = TRUE
+  ),
+  collection_root,
+  recursive = TRUE
+)
+#> [1] TRUE TRUE TRUE TRUE
+```
+
+A collection manifest enumerates the local resources, proposes media
+types and provides a basis for reviewing resource identifiers.
+
+``` r
+manifest <- create_warc_manifest(
+  collection_root = collection_root,
+  prefix = "https://demo.reprex.nl/collections/delini-minimal/"
+)
+#> Collection root: C:/Users/DanielAntal/AppData/Local/Temp/RtmpAHM1zE/collection-61d8465772f8
+#> Relative root: collection-61d8465772f8
+
+knitr::kable(manifest)
+```
+
+| rel_path | extension | media_type | identifier |
+|:---|:---|:---|:---|
+| about.html | html | text/html | <https://demo.reprex.nl/collections/delini-minimal/about.html> |
+| assets/farmhouse.jpg | jpg | image/jpeg | <https://demo.reprex.nl/collections/delini-minimal/assets/farmhouse.jpg> |
+| index.html | html | text/html | <https://demo.reprex.nl/collections/delini-minimal/index.html> |
+| style.css | css | text/css | <https://demo.reprex.nl/collections/delini-minimal/style.css> |
+
+Resource identifiers should be reviewed before packaging. Existing
+identifiers can be retained, and new identifiers can be assigned where
+necessary.
+
+See:
+
+- [Preparing Collections and Identifying
+  Resources](https://warc.dataobservatory.eu/articles/manifest.html).
+- [Media Type
+  Identification](https://warc.dataobservatory.eu/articles/media_types.html).
+
+### Assemble the information package
+
+The inventory describes the constituent resources. Collection-level
+description and assembly provenance are generated alongside the
+inventory and can be enriched before packaging.
+
+``` r
+collection_id <- "https://demo.reprex.nl/collections/delini-minimal/"
+
+inventory <- create_inventory(
+  manifest,
+  identifier = collection_id,
+  title = "Minimal Dēliņi Collection"
+)
+```
+
+The generated metadata are stored as RDF N-Triples in the
+`warc_metadata_assembly` directory.
+
+``` r
+list.files(
+  file.path(collection_root, "warc_metadata_assembly")
+)
+#> [1] "description.nt" "inventory.nt"   "provenance.nt"
+```
+
+The metadata distinguish the collection, its constituent resources and
+the activity associated with their packaging.
+
+### Write and verify the archive
+
+``` r
+written_archive <- write_warc(
+  file = tempfile(fileext = ".warc"),
+  resources = manifest,
+  identifier = collection_id,
+  description = "Experimental Dēliņi Collection archive"
+)
+
+written_verification <- verify_warc(written_archive)
+
+table(written_verification$block_valid, useNA = "always")
+#> 
+#> TRUE <NA> 
+#>    8    0
+table(written_verification$payload_valid, useNA = "always")
+#> 
+#> TRUE <NA> 
+#>    4    4
+```
+
+The original resources are not modified during packaging. Documentary
+resource identifiers are retained, while technical WARC record
+identifiers are assigned where necessary.
+
 ## Scope
 
-The package focuses on working with existing web archives rather than
-creating them. It supports:
+The package supports four complementary activities:
 
-- Observation of WARC and WACZ archival structures.
-- Verification of declared WACZ resource and manifest fixity.
-- Extraction of WACZ constituents with optional provenance.
-- Recovery of captured web content from uncompressed and gzip-compressed
-  WARC archives.
-- Extraction of declared representation, provenance, context, reference,
-  fixity and rights information.
+- **Observation:** inspection of WARC and WACZ archival structures,
+  captured pages, indexes and recorded metadata.
+- **Verification:** verification of supported declared WACZ resource and
+  manifest digests, and WARC block and payload digests.
+- **Recovery:** extraction of WACZ constituents and recovery of captured
+  web content from uncompressed and gzip-compressed WARC archives.
+- **Writing and assembly:** manifest-driven packaging of local resources
+  and associated metadata into WARC 1.1 archives.
+
+The package also provides access to recorded representation, provenance,
+context, reference, fixity and rights information.
+
+The current writing profile supports `warcinfo`, `resource` and
+`metadata` records. It is designed for archival packaging rather than
+web harvesting, crawling or browser-based capture.
 
 ## Methodological foundations
 
@@ -150,18 +276,25 @@ The package follows an observation-first approach, distinguishing
 information explicitly recorded in an archive from subsequent
 observations, interpretations and semantic descriptions.
 
-Its methodological foundations draw on the Open Archival Information
-System (OAIS) reference model, Records in Contexts – Foundations of
-Archival Description (RiC-FAD), the Records in Contexts Ontology
-(RiC-O), and the W3C Provenance Ontology (PROV-O).
+Its methodological foundations draw on the [Open Archival Information
+System (OAIS)](https://www.iso.org/standard/87471.html) reference model,
+[Records in Contexts – Foundations of Archival Description
+(RiC-FAD)](https://www.ica.org/standards/RiC/), the [Records in Contexts
+Ontology (RiC-O)](https://www.ica.org/standards/RiC/ontology), and the
+[W3C Provenance Ontology (PROV-O)](https://www.w3.org/TR/prov-o/).
 
 Particular attention is given to the relationships between archived
-records, captured web resources, extracted digital instantiations and
-the activities associated with their capture and subsequent reuse.
+records, captured web resources, recovered digital instantiations and
+the activities associated with their capture, packaging and subsequent
+reuse.
+
+Archivability complements reproducibility by supporting the
+preservation, identification, verification and exchange of research
+materials independently of their original computational environment.
 
 ## Experimental materials
 
-The companion package
+The companion project
 [warcexamples](https://github.com/dataobservatory-eu/warcexamples)
 develops documented experimental collections and archival fixtures.
 
@@ -172,9 +305,11 @@ heritage objects and archival materials.
 
 ## Related packages
 
-The package complements interoperable documentary workflows developed
-with:
+The package complements interoperable research and documentary workflows
+developed with:
 
+- [dataset](https://dataset.dataobservatory.eu/) — interoperable
+  research datasets and semantic metadata.
 - [fscontext](https://fscontext.dataobservatory.eu/) — filesystem
   observation and contextual reconstruction.
 - [Betwixt](https://betwixt.dataobservatory.eu/) — semantic
@@ -182,18 +317,23 @@ with:
 - [ntriples](https://github.com/dataobservatory-eu/ntriples) — RDF
   serialisation.
 
-It also complements the development of `gitless`, `dataset` and
-`wikibaser`.
+It also complements the development of `gitless` and `wikibaser`.
 
 ## Development status
 
-Version 0.1.0 provides initial observation, verification and content
-recovery functionality. Development follows a fixture-driven strategy
-using progressively more complex authentic web archives.
+Version 0.1.3 extends the initial observation, verification and recovery
+functionality with manifest-driven WARC writing, media type
+identification and information package assembly.
 
-Revisit resolution, WARC payload fixity verification, cryptographic
-signature verification and full offline replay remain future development
-objectives.
+Development follows a fixture-driven strategy using progressively more
+complex authentic web archives and controlled archival round-trip tests.
+
+Revisit resolution, broader payload verification, cryptographic
+signature verification and unified content recovery remain areas of
+further development.
+
+Web harvesting, browser-based capture and full offline replay are
+outside the current implementation scope.
 
 ## Specifications
 
@@ -208,7 +348,7 @@ To cite the software and the accompanying experimental research dataset,
 please use the following references:
 
 Antal D (2026). *warc: Observation, Verification and Recovery of Web
-Archives*. R package version 0.1.2, <https://warc.dataobservatory.eu/>.
+Archives*. R package version 0.1.3, <https://warc.dataobservatory.eu/>.
 
 Antal D (2026). “Dēliņi Collection: Experimental Web Archives in WARC
 1.0, WARC 1.1 and WACZ Formats.” <doi:10.5281/zenodo.25466831>
