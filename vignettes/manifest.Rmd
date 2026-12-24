@@ -241,19 +241,13 @@ stopifnot(
 )
 ```
 
-These checks establish basic completeness rather
-than the semantic correctness of the identification
-decisions.
+These checks establish basic completeness rather than the semantic correctness of the identification decisions.
 
-The manifest can be edited with standard R tools
-or exported for review in a spreadsheet application.
+The manifest can be edited with standard R tools or exported for review in a spreadsheet application.
 
-When exporting to CSV, the collection-level
-attributes must be retained separately because
-CSV does not preserve R object attributes.
+When exporting to CSV, the collection-level attributes must be retained separately because CSV does not preserve R object attributes.
 
-An R-native representation can retain the complete
-manifest, including its attributes.
+An R-native representation can retain the complete manifest, including its attributes.
 
 ```{r save-manifest}
 manifest_file <- tempfile(fileext = ".rds")
@@ -275,13 +269,10 @@ The *relative root*, *relative paths* and *resource identifiers* need not change
 
 The reviewed manifest establishes the operational basis for archival packaging.
 
-The selection, arrangement and identification of resources are distinct from the allocation of technical WARC record identifiers, the calculation of fixity information and the recording of packaging
-provenance.
+The selection, arrangement and identification of resources are distinct from the allocation of technical WARC record identifiers, the calculation of fixity information and the recording of packaging provenance.
 
 This separation allows the curatorial decisions to be reviewed and retained independently of the eventual packaging format.
 
-The directory-based manifest is an application-level
-preparation convention of the `warc` package rather
-than a structure prescribed by the WARC standard.
+The directory-based manifest is an application-level preparation convention of the `warc` package rather than a structure prescribed by the WARC standard.
 
 ## References
