@@ -44,8 +44,7 @@ create_description <- function(
 
   fields <- list(
     name = title,
-    description = description,
-    datePublished = year
+    description = description
   )
 
   for (field in names(fields)) {
@@ -61,6 +60,20 @@ create_description <- function(
         )
       )
     }
+  }
+
+  if (!is.null(year)) {
+    statements <- c(
+      statements,
+      n_triple(
+        subject,
+        "https://schema.org/datePublished",
+        sprintf(
+          '"%s"^^<http://www.w3.org/2001/XMLSchema#gYear>',
+          as.character(year)
+        )
+      )
+    )
   }
 
   if (!is.null(manifest)) {
