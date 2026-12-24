@@ -6,7 +6,12 @@
 #' @param creator An optional person object containing agents
 #'   and their bibliographic roles.
 #' @param publisher An optional character string or person object.
-#' @param year An optional four-digit publication year.
+#' @param curator An optional person object or character string
+#'   identifying the curator responsible for collection assembly.
+#' @param held_by An optional person object or character string
+#'   identifying the agent holding the collection.
+#' @param year A four-digit publication year, defaulting to the
+#'   current calendar year. Use NULL to omit the publication year.
 #' @param manifest An optional reviewed collection manifest.
 #' @return A character vector of N-Triples statements.
 #' @details
@@ -52,10 +57,13 @@ create_description <- function(
   title = NULL,
   description = NULL,
   creator = NULL,
+  curator = NULL,
   publisher = NULL,
+  held_by = NULL,
   year = NULL,
   manifest = NULL
 ) {
+
   validate_description_parameters(
     identifier = identifier,
     title = title,
@@ -63,8 +71,12 @@ create_description <- function(
     creator = creator,
     publisher = publisher,
     year = year,
-    manifest = manifest
+    manifest = manifest,
+    curator = curator,
+    held_by = held_by
   )
+
+  if (is.null(year)||is.na(year)) year <- format(Sys.Date(), "%Y")
 
   subject <- iri(identifier)
 
@@ -76,6 +88,7 @@ create_description <- function(
     name = title,
     description = description
   )
+
 
   for (field in names(fields)) {
     value <- fields[[field]]
@@ -119,7 +132,13 @@ create_description <- function(
 
   statements <- c(
     statements,
-    description_agent_triples(subject, creator, publisher)
+    description_agent_triples(
+      subject = subject,
+      creator = creator,
+      publisher = publisher,
+      curator = curator,
+      held_by = held_by
+    )
   )
 
   n_triples(statements)

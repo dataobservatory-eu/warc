@@ -119,6 +119,7 @@
 #'
 #' # Remove temporary extraction directories.
 #' unlink(c(destination, content_dir), recursive = TRUE)
+#' @importFrom utils txtProgressBar setTxtProgressBar
 extract_warc_content <- function(
     file,
     destination = tempfile("warc-content-", tmpdir = tempdir())

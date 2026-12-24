@@ -1,5 +1,8 @@
 #' Validate Collection Description Parameters
 #'
+#' Validates the collection identifier, descriptive metadata, responsible
+#' agents and resource membership before generating N-Triples statements.
+#'
 #' @inheritParams create_description
 #' @return Invisibly TRUE if validation succeeds.
 #' @keywords internal
@@ -12,7 +15,9 @@ validate_description_parameters <- function(
   creator = NULL,
   publisher = NULL,
   year = NULL,
-  manifest = NULL
+  manifest = NULL,
+  curator = NULL,
+  held_by = NULL
 ) {
   if (!is.character(identifier) ||
     length(identifier) != 1L ||
@@ -42,12 +47,22 @@ validate_description_parameters <- function(
     stop("Creator must be a person object.", call. = FALSE)
   }
 
-  if (!is.null(publisher) && !inherits(publisher, "person")) {
-    if (!is.character(publisher) ||
-      length(publisher) != 1L ||
-      is.na(publisher) ||
-      !nzchar(trimws(publisher))) {
-      stop("Invalid publisher.", call. = FALSE)
+  agents <- list(
+    publisher = publisher,
+    curator = curator,
+    held_by = held_by
+  )
+
+  for (field in names(agents)) {
+    value <- agents[[field]]
+
+    if (!is.null(value) && !inherits(value, "person")) {
+      if (!is.character(value) ||
+        length(value) != 1L ||
+        is.na(value) ||
+        !nzchar(trimws(value))) {
+        stop("Invalid ", field, ".", call. = FALSE)
+      }
     }
   }
 

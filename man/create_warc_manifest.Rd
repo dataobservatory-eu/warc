@@ -44,6 +44,11 @@ as mutually exclusive preparation strategies.
 For a discussion of identification strategies, collection
 arrangement and manifest review, see
 \code{vignette("manifest", package = "warc")}.
+
+The root-level \verb{warc_metadata_assembly/} directory is reserved
+for information package assembly metadata. Its contents are
+excluded from the resource manifest and are packaged separately
+as metadata records by \code{\link[=write_warc]{write_warc()}}.
 }
 \seealso{
 \code{\link[=guess_media_type]{guess_media_type()}}, \code{\link[=warc_example]{warc_example()}}

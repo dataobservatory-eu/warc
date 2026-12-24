@@ -24,6 +24,11 @@
 #' arrangement and manifest review, see
 #' \code{vignette("manifest", package = "warc")}.
 #'
+#' The root-level `warc_metadata_assembly/` directory is reserved
+#' for information package assembly metadata. Its contents are
+#' excluded from the resource manifest and are packaged separately
+#' as metadata records by [write_warc()].
+#'
 #' @seealso
 #' [guess_media_type()], [warc_example()]
 #'
@@ -62,6 +67,10 @@ create_warc_manifest <- function(
     full.names = FALSE,
     no.. = TRUE
   )
+
+  rel_path <- rel_path[
+    !grepl("^warc_metadata_assembly(/|$)", rel_path)
+  ]
 
   if (!length(rel_path)) {
     stop("The collection directory contains no files.",

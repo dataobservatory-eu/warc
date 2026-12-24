@@ -140,3 +140,52 @@ test_that("invalid identification parameters are rejected", {
     "Use only one"
   )
 })
+
+## Assembly metadata tests ------------------------------------
+
+test_that("assembly metadata is excluded from resource manifests", {
+  root <- withr::local_tempdir()
+
+  writeLines("Example resource", file.path(root, "index.html"))
+
+  assembly <- file.path(root, "warc_metadata_assembly")
+  dir.create(assembly)
+
+  writeLines("Inventory", file.path(assembly, "inventory.nt"))
+  writeLines("Description", file.path(assembly, "description.nt"))
+  writeLines("Provenance", file.path(assembly, "provenance.nt"))
+
+  manifest <- create_warc_manifest(root)
+
+  expect_identical(manifest$rel_path, "index.html")
+})
+
+test_that("only the root-level assembly directory is reserved", {
+  root <- withr::local_tempdir()
+
+  nested <- file.path(root, "assets", "warc_metadata_assembly")
+  dir.create(nested, recursive = TRUE)
+
+  writeLines("Example resource", file.path(nested, "example.txt"))
+
+  manifest <- create_warc_manifest(root)
+
+  expect_identical(
+    manifest$rel_path,
+    "assets/warc_metadata_assembly/example.txt"
+  )
+})
+
+test_that("assembly metadata alone does not constitute a collection", {
+  root <- withr::local_tempdir()
+
+  assembly <- file.path(root, "warc_metadata_assembly")
+  dir.create(assembly)
+
+  writeLines("Description", file.path(assembly, "description.nt"))
+
+  expect_error(
+    create_warc_manifest(root),
+    "contains no files"
+  )
+})

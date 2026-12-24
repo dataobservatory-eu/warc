@@ -27,6 +27,7 @@ Imports:
     digest,
     jsonlite,
     ntriples (>= 0.1.0),
+    utils,
     uuid
 Suggests:
     knitr,

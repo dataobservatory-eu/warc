@@ -3,8 +3,10 @@
 #' @param subject The collection identifier.
 #' @param creator A person object or NULL.
 #' @param publisher A person object, character string or NULL.
+#' @param curator A person object, character string or NULL.
+#' @param held_by A person object, character string or NULL.
 #' @return A character vector of N-Triples statements.
-#' @importFrom ntriples iri n_triples
+#' @importFrom ntriples iri n_triple n_triples
 #' @importFrom utils person
 #' @keywords internal
 #' @noRd
@@ -12,7 +14,9 @@
 description_agent_triples <- function(
   subject,
   creator = NULL,
-  publisher = NULL
+  publisher = NULL,
+  curator = NULL,
+  held_by = NULL
 ) {
   statements <- character()
   agent_index <- 0L
@@ -22,7 +26,20 @@ description_agent_triples <- function(
     publisher <- person(given = publisher)
   }
 
-  groups <- list(cre = creator, pbl = publisher)
+  if (is.character(curator)) {
+    curator <- person(given = curator)
+  }
+
+  if (is.character(held_by)) {
+    held_by <- person(given = held_by)
+  }
+
+  groups <- list(
+    cre = creator,
+    pbl = publisher,
+    cur = curator,
+    holder = held_by
+  )
 
   for (default_role in names(groups)) {
     agents <- groups[[default_role]]
@@ -51,9 +68,25 @@ description_agent_triples <- function(
         person_triples(x, agent)
       )
 
+      if (default_role == "holder") {
+        statements <- c(
+          statements,
+          n_triple(
+            subject,
+            iri(paste0(
+              "https://www.ica.org/standards/RiC/ontology#",
+              "hasOrHadHolder"
+            )),
+            agent
+          )
+        )
+
+        next
+      }
+
       roles <- x$role
 
-      if (!length(roles) || default_role == "pbl") {
+      if (!length(roles) || default_role %in% c("pbl", "cur")) {
         roles <- default_role
       }
 

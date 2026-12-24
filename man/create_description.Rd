@@ -9,7 +9,9 @@ create_description(
   title = NULL,
   description = NULL,
   creator = NULL,
+  curator = NULL,
   publisher = NULL,
+  held_by = NULL,
   year = NULL,
   manifest = NULL
 )
@@ -24,9 +26,16 @@ create_description(
 \item{creator}{An optional person object containing agents
 and their bibliographic roles.}
 
+\item{curator}{An optional person object or character string
+identifying the curator responsible for collection assembly.}
+
 \item{publisher}{An optional character string or person object.}
 
-\item{year}{An optional four-digit publication year.}
+\item{held_by}{An optional person object or character string
+identifying the agent holding the collection.}
+
+\item{year}{A four-digit publication year, defaulting to the
+current calendar year. Use NULL to omit the publication year.}
 
 \item{manifest}{An optional reviewed collection manifest.}
 }

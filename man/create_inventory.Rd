@@ -4,12 +4,35 @@
 \alias{create_inventory}
 \title{Create a Resource Inventory}
 \usage{
-create_inventory(manifest)
+create_inventory(
+  manifest,
+  identifier = NULL,
+  title = NULL,
+  description = "A WARC archive",
+  curator = NULL,
+  held_by = NULL,
+  save = TRUE
+)
 }
 \arguments{
 \item{manifest}{A data frame created with \code{\link[=create_warc_manifest]{create_warc_manifest()}}
 or a compatible data frame containing resource identifiers,
 relative paths and media types.}
+
+\item{identifier}{An optional collection identifier as an absolute
+IRI. A UUID URN is allocated for a new assembly if omitted.}
+
+\item{title}{An optional collection title. Defaults to the
+collection identifier followed by " archive".}
+
+\item{description}{A textual description of the collection.}
+
+\item{curator}{An optional agent responsible for collection assembly.}
+
+\item{held_by}{An optional agent holding the collection.}
+
+\item{save}{Logical. Save the inventory and initialise the
+information package assembly metadata?}
 }
 \value{
 A character vector of RDF statements in N-Triples format.
@@ -25,15 +48,59 @@ represents the collection-relative file path, and
 
 Absolute storage paths and filename extensions are not serialised.
 The function does not allocate identifiers, read file contents
-or write files.
+or write files. When \code{save = TRUE}, the inventory is saved in th
+e reserved \verb{warc_metadata_assembly/} directory within the
+collection root. Collection description and provenance metadata
+are initialised if they do not already exist.
+
+When \code{save = FALSE}, only the inventory statements are returned
+and no files are created.
 }
 \examples{
+# Create an inventory without writing metadata files
 manifest <- create_warc_manifest(
   collection_root = warc_example("delini-minimal"),
   prefix = "https://demo.reprex.nl/collections/delini-minimal/"
 )
 
-create_inventory(manifest)
+create_inventory(manifest, save = FALSE)
+
+# Initialise information package assembly
+root <- tempfile("collection-")
+dir.create(root)
+
+file.copy(
+  from = list.files(
+    warc_example("delini-minimal"),
+    full.names = TRUE
+  ),
+  to = root,
+  recursive = TRUE
+)
+
+manifest <- create_warc_manifest(
+  collection_root = root,
+  prefix = "https://example.org/collection/"
+)
+
+inventory <- create_inventory(
+  manifest = manifest,
+  identifier = "https://example.org/collection",
+  title = "Example reference collection",
+  description = "A collection prepared for archival packaging.",
+  curator = utils::person(
+    given = "Josiah",
+    family = "Carberry",
+    role = "cur",
+    comment = c(ORCID = "0000-0002-1825-0097")
+  ),
+  held_by = "Example Archive",
+  save = TRUE
+)
+
+list.files(file.path(root, "warc_metadata_assembly"))
+
+unlink(root, recursive = TRUE)
 
 }
 \seealso{

@@ -2,6 +2,7 @@
 
 export(create_description)
 export(create_inventory)
+export(create_provenance)
 export(create_warc_manifest)
 export(extract_content)
 export(extract_wacz)
@@ -39,7 +40,9 @@ importFrom(utils,
   head,
   packageVersion,
   person,
+  setTxtProgressBar,
   tail,
+  txtProgressBar,
   unzip
 )
 importFrom(uuid,UUIDgenerate)
