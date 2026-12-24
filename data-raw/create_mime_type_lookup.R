@@ -1,5 +1,20 @@
 library(dplyr)
 
+mime_map <- data.frame(
+  extension = names(mime::mimemap),
+  media_type = unname(mime::mimemap),
+  source = "mime",
+  stringsAsFactors = FALSE
+)
+
+write.csv(
+  mime_map,
+  here::here("data-raw", "media_types", "mime.csv"),
+  row.names = FALSE
+)
+
+packageVersion("mime")
+
 # 1. IANA registry --------------------------------------------------------
 
 iana_files <- list.files(
@@ -18,12 +33,10 @@ iana <- bind_rows(lapply(iana_files, read.csv)) |>
 
 # 2. MIME package dictionary ----------------------------------------------
 
-mime_map <- tibble(
-  extension = names(mime::mimemap),
-  media_type = tolower(unname(mime::mimemap)),
-  source = "mime"
+mime_map <- read.csv(
+  here::here("data-raw", "media_types", "mime.csv"),
+  stringsAsFactors = FALSE
 )
-
 
 # 3. Debian dictionary ----------------------------------------------------
 
