@@ -31,3 +31,20 @@ The collection root and relative root are retained as attributes.
 Create an editable inventory of resources arranged in a curated
 collection directory.
 }
+\details{
+The manifest separates the curatorial arrangement of resources,
+inferred media types and resource identification from their
+subsequent archival packaging.
+
+By default, resource identifiers remain unassigned. Existing
+identifiers should be reused whenever possible. Path-based,
+namespace-based and UUID-based identification are supported
+as mutually exclusive preparation strategies.
+
+For a discussion of identification strategies, collection
+arrangement and manifest review, see
+\code{vignette("manifest", package = "warc")}.
+}
+\seealso{
+\code{\link[=guess_media_type]{guess_media_type()}}, \code{\link[=warc_example]{warc_example()}}
+}

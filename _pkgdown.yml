@@ -10,8 +10,8 @@ template:
 home:
   title: WARC
   description: >
-    Observation, verification, recovery and archival
-    description of web archives in R.
+    Observation, verification, recovery, preparation
+    and writing of web archives in R.
   links:
     - text: Reference web archives
       href: https://github.com/dataobservatory-eu/warcexamples
@@ -39,6 +39,10 @@ navbar:
           href: articles/intro.html
         - text: Understanding web archives
           href: articles/understanding.html
+        - text: Preparing collections and identifying resources
+          href: articles/manifest.html
+        - text: Media types
+          href: articles/media_types.html
 
 articles:
   - title: Introduction
@@ -46,18 +50,40 @@ articles:
       - intro
       - understanding
 
+  - title: Collection preparation
+    contents:
+      - manifest
+      - media_types
+
 reference:
-  - title: Example archives
+  - title: Reference collections
     desc: >
-      Access bundled reference materials.
+      Access bundled source collections and archival examples.
     contents:
       - warc_example
+
+  - title: Collection preparation
+    desc: >
+      Select, arrange, identify and describe resources
+      before archival packaging.
+    contents:
+      - create_warc_manifest
+      - guess_media_type
+      - media_type_lookup
+
+  - title: Archival writing
+    desc: >
+      Create WARC information packages from selected resources.
+    contents:
+      - write_warc
 
   - title: Observation
     desc: >
       Observe archival containers, records, page inventories
       and capture indexes without modifying their contents.
     contents:
+      - inspect_archive
+      - list_archives
       - observe_wacz
       - observe_warc
       - read_wacz_pages
@@ -75,6 +101,7 @@ reference:
       Materialise archival constituents and recover
       captured web content.
     contents:
+      - extract_content
       - extract_wacz
       - extract_warc_content
 

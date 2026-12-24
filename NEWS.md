@@ -1,3 +1,39 @@
+# warc 0.1.3
+
+## Archival writing and collection preparation
+
+- Introduce `write_warc()` for creating WARC 1.1 archives
+  containing warcinfo, resource and metadata records.
+- Add `create_warc_manifest()` for preparing editable resource
+  manifests from curated collection directories.
+- Support manual, path-based, namespace-based and UUID-based
+  resource identification.
+- Separate resource identification from technical WARC record
+  identification and local storage arrangements.
+- Bundle the original Dēliņi minimal collection files for
+  reproducible archival writing examples.
+
+## Media types
+
+- Add `guess_media_type()` for filename-based media type inference.
+- Introduce the curated `media_type_lookup` dataset, reconciling
+  mappings from mime and Debian against the IANA registry.
+
+## Archive inspection and recovery
+
+- Add `inspect_archive()` for vectorised archive inspection.
+- Add `list_archives()` for identifying constituent WARC archives.
+- Introduce the experimental format-independent
+  `extract_content()` interface.
+
+## Documentation and testing
+
+- Add the *Preparing Collections and Identifying Resources*
+  vignette.
+- Document media type inference and the curated lookup dataset.
+- Extend automated tests for archival writing, collection
+  preparation and resource identification.
+
 # warc 0.1.2
 
 - Add `warc_example()` and a bundled authentic WACZ archive

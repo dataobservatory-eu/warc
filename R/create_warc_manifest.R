@@ -10,6 +10,23 @@
 #'   local identifiers.
 #' @param uuid Logical. Generate UUID URNs for the resources?
 #'
+#' @details
+#' The manifest separates the curatorial arrangement of resources,
+#' inferred media types and resource identification from their
+#' subsequent archival packaging.
+#'
+#' By default, resource identifiers remain unassigned. Existing
+#' identifiers should be reused whenever possible. Path-based,
+#' namespace-based and UUID-based identification are supported
+#' as mutually exclusive preparation strategies.
+#'
+#' For a discussion of identification strategies, collection
+#' arrangement and manifest review, see
+#' \code{vignette("manifest", package = "warc")}.
+#'
+#' @seealso
+#' [guess_media_type()], [warc_example()]
+#'
 #' @return A data frame with relative paths, file extensions,
 #'   inferred media types and resource identifiers.
 #'   The collection root and relative root are retained as attributes.
@@ -23,16 +40,12 @@ create_warc_manifest <- function(
   namespace = NULL,
   uuid = FALSE
 ) {
-  if (!dir.exists(collection_root)) {
-    stop("The collection directory does not exist.", call. = FALSE)
-  }
-
-  if (sum(!is.null(prefix), !is.null(namespace), uuid) > 1L) {
-    stop(
-      "Use only one of prefix, namespace or uuid.",
-      call. = FALSE
-    )
-  }
+  validate_manifest_parameters(
+    collection_root = collection_root,
+    prefix = prefix,
+    namespace = namespace,
+    uuid = uuid
+  )
 
   collection_root <- normalizePath(
     collection_root,
@@ -49,6 +62,12 @@ create_warc_manifest <- function(
     full.names = FALSE,
     no.. = TRUE
   )
+
+  if (!length(rel_path)) {
+    stop("The collection directory contains no files.",
+      call. = FALSE
+    )
+  }
 
   identifier <- rep(NA_character_, length(rel_path))
 
