@@ -13,6 +13,36 @@
 #' Agents without an explicit role supplied through creator
 #' receive the MARC creator role (cre). Unidentified agents
 #' are represented by blank nodes.
+#' @seealso [create_warc_manifest()], [create_inventory()]
+#' @examples
+#' # Minimal collection description
+#' create_description(
+#'   identifier = "https://example.org/collection",
+#'   title = "Example collection"
+#' )
+#'
+#' # Describe a collection and its bibliographic agents
+#' manifest <- create_warc_manifest(
+#'   collection_root = warc_example("delini-minimal"),
+#'   prefix = "https://example.org/collection/"
+#' )
+#'
+#' description <- create_description(
+#'   identifier = "https://example.org/collection",
+#'   title = "Example collection",
+#'   description = "A curated reference collection.",
+#'   creator = person(
+#'     given = "Josiah",
+#'     family = "Carberry",
+#'     role = c("aut", "cur"),
+#'     comment = c(ORCID = "0000-0002-1825-0097")
+#'   ),
+#'   publisher = "Example Press",
+#'   year = 2026,
+#'   manifest = manifest
+#' )
+#'
+#' cat(description, sep = "\n")
 #' @importFrom ntriples iri n_triple n_triples
 #' @importFrom utils person
 #' @export

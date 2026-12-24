@@ -18,7 +18,8 @@ test_that("descriptive fields are serialised correctly", {
   expect_true(any(grepl('"A curated collection."', result, fixed = TRUE)))
   expect_true(any(grepl(
     '"2026"^^<http://www.w3.org/2001/XMLSchema#gYear>',
-    result, fixed = TRUE
+    result,
+    fixed = TRUE
   )))
 })
 

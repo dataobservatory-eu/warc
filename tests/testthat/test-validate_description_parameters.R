@@ -5,8 +5,10 @@ test_that("minimal collection descriptions are accepted", {
 })
 
 test_that("invalid collection identifiers are rejected", {
-  for (identifier in list(NULL, NA_character_, "",
-                          "collection", "https://example.org/a b")) {
+  for (identifier in list(
+    NULL, NA_character_, "",
+    "collection", "https://example.org/a b"
+  )) {
     expect_error(
       validate_description_parameters(identifier),
       "absolute IRI"
@@ -55,7 +57,8 @@ test_that("publication years are validated", {
 
   for (year in list(2026, "2026")) {
     expect_true(validate_description_parameters(
-      identifier, year = year
+      identifier,
+      year = year
     ))
   }
 
@@ -78,7 +81,8 @@ test_that("collections cannot include themselves", {
 
   expect_error(
     validate_description_parameters(
-      identifier, manifest = manifest
+      identifier,
+      manifest = manifest
     ),
     "cannot include itself"
   )
