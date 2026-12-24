@@ -101,6 +101,25 @@ format registries such as PRONOM.
 Successful preservation of a resource should not
 depend on successful identification of its format.
 
+## Reconciliation results
+
+Following case-insensitive normalisation, the combined
+dictionaries yielded 1,618 distinct filename extensions.
+
+Of these, 1,588 had a single candidate media type.
+The remaining 30 required manual reconciliation:
+21 were assigned a preferred source-supported media
+type, while nine retained a generic binary fallback.
+
+The resulting dictionary provides a non-generic-fallback
+mapping for 99.44% of the represented extensions.
+
+This percentage measures the outcome of our reconciliation
+policy, not the accuracy of file format identification.
+Furthermore, agreement between the two dictionaries
+does not constitute independent corroboration, given
+their shared historical origins.
+
 ## Sources
 
 - [IANA Media Types](https://www.iana.org/assignments/media-types/)
