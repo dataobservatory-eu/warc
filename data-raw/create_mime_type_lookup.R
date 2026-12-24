@@ -72,8 +72,13 @@ unix_map <- bind_rows(lapply(unix_fields, function(x) {
 # 4. Reconciliation -------------------------------------------------------
 
 extension_assertions <- bind_rows(mime_map, unix_map) |>
+  mutate(
+    extension = tolower(extension),
+    media_type = tolower(media_type)
+  ) |>
   distinct() |>
   arrange(extension, media_type, source)
+
 
 media_types <- extension_assertions |>
   left_join(
