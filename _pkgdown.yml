@@ -71,6 +71,15 @@ reference:
       - guess_media_type
       - media_type_lookup
 
+  - title: Information package assembly
+    desc: >
+      Prepare resource inventories, collection descriptions
+      and packaging provenance before archival writing.
+    contents:
+      - create_inventory
+      - create_description
+      - create_provenance
+
   - title: Archival writing
     desc: >
       Create WARC information packages from selected resources.
