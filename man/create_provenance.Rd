@@ -4,11 +4,19 @@
 \alias{create_provenance}
 \title{Create Information Package Provenance}
 \usage{
-create_provenance(identifier = NULL, started_at = Sys.time(), ended_at = NULL)
+create_provenance(
+  identifier = NULL,
+  curator = NULL,
+  started_at = Sys.time(),
+  ended_at = NULL
+)
 }
 \arguments{
 \item{identifier}{The packaging activity identifier as an absolute IRI.
-If NULL, a UUID is allocated.}
+If NULL, a UUID URN is allocated.}
+
+\item{curator}{An optional person object or character string
+identifying the curator responsible for package assembly.}
 
 \item{started_at}{The activity start time as a POSIXct value.}
 
@@ -18,7 +26,8 @@ If NULL, a UUID is allocated.}
 A character vector of N-Triples statements.
 }
 \description{
-Create Information Package Provenance
+Describes the information package assembly activity, its responsible
+agents and the software environment.
 }
 \details{
 The activity encompasses information package preparation and creation.
@@ -26,6 +35,15 @@ The R runtime and warc package versions are observed automatically.
 An absent end time represents an activity not yet finalised.
 }
 \examples{
-provenance <- create_provenance()
+provenance <- create_provenance(
+  curator = utils::person(
+    given = "Josiah",
+    family = "Carberry",
+    role = "cur",
+    comment = c(ORCID = "0000-0002-1825-0097")
+  )
+)
+
 cat(provenance, sep = "\n")
+
 }
