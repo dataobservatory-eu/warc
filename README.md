@@ -7,7 +7,7 @@
 
 [![REPREX](https://img.shields.io/badge/technology-reprex-4EC0E4.svg)](https://reprex.nl/)
 [![dataobservatory](https://img.shields.io/badge/ecosystem-dataobservatory.eu-3EA135.svg)](https://github.com/dataobservatory-eu/)
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25465901.svg)](https://doi.org/10.5281/zenodo.25465901)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25465900.svg)](https://doi.org/10.5281/zenodo.25465900)
 [![Codecov test
 coverage](https://codecov.io/gh/dataobservatory-eu/warc/graph/badge.svg)](https://app.codecov.io/gh/dataobservatory-eu/warc)
 [![R-CMD-check](https://github.com/dataobservatory-eu/warc/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/dataobservatory-eu/warc/actions/workflows/R-CMD-check.yaml)
@@ -123,7 +123,7 @@ knitr::kable(
 The recovered resources include the photographic representation captured
 from the website.
 
-<img src="C:/Users/DanielAntal/AppData/Local/Temp/RtmpAHM1zE/warc-content-61d86ce24197/content/demo.reprex.nl/collections/delini-minimal/assets/farmhouse.jpg" alt="" width="30%" />
+<img src="C:/Users/DanielAntal/AppData/Local/Temp/RtmpUHKppL/warc-content-781425441ed5/content/demo.reprex.nl/collections/delini-minimal/assets/farmhouse.jpg" alt="" width="30%" />
 
 The photograph is a low-resolution representation published on the
 experimental website, rather than the original photographic file.
@@ -171,8 +171,8 @@ manifest <- create_warc_manifest(
   collection_root = collection_root,
   prefix = "https://demo.reprex.nl/collections/delini-minimal/"
 )
-#> Collection root: C:/Users/DanielAntal/AppData/Local/Temp/RtmpAHM1zE/collection-61d8465772f8
-#> Relative root: collection-61d8465772f8
+#> Collection root: C:/Users/DanielAntal/AppData/Local/Temp/RtmpUHKppL/collection-781466b6156b
+#> Relative root: collection-781466b6156b
 
 knitr::kable(manifest)
 ```
@@ -348,7 +348,9 @@ To cite the software and the accompanying experimental research dataset,
 please use the following references:
 
 Antal D (2026). *warc: Observation, Verification and Recovery of Web
-Archives*. R package version 0.1.3, <https://warc.dataobservatory.eu/>.
+Archives*. <doi:10.5281/zenodo.25465900>
+<https://doi.org/10.5281/zenodo.25465900>. R package version 0.1.3,
+<https://warc.dataobservatory.eu/>.
 
 Antal D (2026). “Dēliņi Collection: Experimental Web Archives in WARC
 1.0, WARC 1.1 and WACZ Formats.” <doi:10.5281/zenodo.25466831>

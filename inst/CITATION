@@ -9,7 +9,7 @@ bibentry(
   year = "2026",
   note = paste("R package version", meta$Version),
   url = "https://warc.dataobservatory.eu/",
-  doi = "doi.org/10.5281/zenodo.25465900",
+  doi = "10.5281/zenodo.25465900",
   header = "To cite the warc software:"
 )
 
