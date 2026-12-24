@@ -273,15 +273,14 @@ We can display the recovered photograph directly from
 the local filesystem.
 
 
-```{r display-photograph, echo = FALSE, out.width = "50%"}
+```{r recovered-photograph, echo=TRUE, out.width="50%", eval=FALSE}
 knitr::include_graphics(
-  normalizePath(
-    photographs$path[1],
-    winslash = "/",
-    mustWork = TRUE
-  ),
-  rel_path = FALSE
+  warc_example("delini-minimal/assets/farmhouse.jpg")
 )
+```
+
+```{r show-photograph, echo=FALSE, out.width="50%"}
+knitr::include_graphics("../man/figures/farmhouse.jpg")
 ```
 
 The recovery process does not require access to the
