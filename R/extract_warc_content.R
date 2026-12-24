@@ -63,16 +63,16 @@
 #' @importFrom utils txtProgressBar setTxtProgressBar
 #' @export
 extract_warc_content <- function(
-    file,
-    destination = tempfile("warc-content-", tmpdir = tempdir())
+  file,
+  destination = tempfile("warc-content-", tmpdir = tempdir())
 ) {
   # Validate the source archive.
   if (!is.character(file) ||
-      length(file) != 1L ||
-      is.na(file) ||
-      !nzchar(file) ||
-      !file.exists(file) ||
-      dir.exists(file)) {
+    length(file) != 1L ||
+    is.na(file) ||
+    !nzchar(file) ||
+    !file.exists(file) ||
+    dir.exists(file)) {
     stop("Expected a non-empty WARC file.", call. = FALSE)
   }
 
@@ -85,9 +85,9 @@ extract_warc_content <- function(
 
   # Validate and prepare the extraction directory.
   if (!is.character(destination) ||
-      length(destination) != 1L ||
-      is.na(destination) ||
-      !nzchar(destination)) {
+    length(destination) != 1L ||
+    is.na(destination) ||
+    !nzchar(destination)) {
     stop("Invalid extraction directory.", call. = FALSE)
   }
 
@@ -102,7 +102,8 @@ extract_warc_content <- function(
   }
 
   destination <- normalizePath(
-    destination, winslash = "/", mustWork = TRUE
+    destination,
+    winslash = "/", mustWork = TRUE
   )
 
   # Display progress for larger archives.
