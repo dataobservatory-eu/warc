@@ -1,12 +1,12 @@
 test_that("person_identifier recognises ORCID identifiers", {
   x <- person(
-    "Daniel", "Antal",
-    comment = c(ORCID = "0000-0001-7513-6760")
+    "Josiah", "Carberry",
+    comment = c(ORCID = "0000-0002-1825-0097")
   )
 
   expect_identical(
     person_identifier(x),
-    "https://orcid.org/0000-0001-7513-6760"
+    "https://orcid.org/0000-0002-1825-0097"
   )
 })
 
@@ -23,10 +23,10 @@ test_that("person_identifier recognises ROR identifiers", {
 })
 
 test_that("person_identifier preserves expanded identifiers", {
-  identifier <- "https://orcid.org/0000-0001-7513-6760"
+  identifier <- "https://orcid.org/0000-0002-1825-0097"
 
   x <- person(
-    "Daniel", "Antal",
+    "Josiah", "Carberry",
     comment = c(ORCID = identifier)
   )
 
@@ -35,15 +35,18 @@ test_that("person_identifier preserves expanded identifiers", {
 
 test_that("person_identifier does not invent identifiers", {
   expect_identical(
-    person_identifier(person("Daniel", "Antal")),
+    person_identifier(person("Josiah", "Carberry")),
     NA_character_
   )
 })
 
 test_that("person_identifier requires a single person", {
-  expect_error(person_identifier("Daniel Antal"))
+  expect_error(person_identifier("Josiah Carberry"))
 
   expect_error(person_identifier(
-    c(person("Daniel"), person("Ieva"))
+    c(
+      person("Josiah", "Carberry"),
+      person("Jane", "Doe")
+    )
   ))
 })
