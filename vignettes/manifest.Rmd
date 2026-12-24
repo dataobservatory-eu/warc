@@ -269,14 +269,11 @@ unlink(manifest_file)
 
 When transferring a manifest to another storage environment, the operational collection root may need to be updated.
 
-The relative root, relative paths and resource
-identifiers need not change solely because the
-files have been relocated.
+The *relative root*, *relative paths* and *resource identifiers* need not change solely because the files have been relocated.
 
 ## From collection to information package
 
-The reviewed manifest establishes the operational
-basis for archival packaging.
+The reviewed manifest establishes the operational basis for archival packaging.
 
 The selection, arrangement and identification of resources are distinct from the allocation of technical WARC record identifiers, the calculation of fixity information and the recording of packaging
 provenance.
