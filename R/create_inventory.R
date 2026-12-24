@@ -24,11 +24,11 @@
 #' `schema:encodingFormat` represents the media type.
 #'
 #' Absolute storage paths and filename extensions are not serialised.
-#' The function does not allocate identifiers, read file contents
-#' or write files. When `save = TRUE`, the inventory is saved in th
-#' e reserved `warc_metadata_assembly/` directory within the
-#' collection root. Collection description and provenance metadata
-#' are initialised if they do not already exist.
+#' Existing resource identifiers are preserved.
+#' When `save = TRUE`, the function initialises the information
+#' package assembly in the reserved `warc_metadata_assembly/`
+#' directory within the collection root.
+#' Existing metadata assemblies are not overwritten.
 #'
 #' When `save = FALSE`, only the inventory statements are returned
 #' and no files are created.
