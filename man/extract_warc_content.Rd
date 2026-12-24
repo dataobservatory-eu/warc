@@ -2,7 +2,7 @@
 % Please edit documentation in R/extract_warc_content.R
 \name{extract_warc_content}
 \alias{extract_warc_content}
-\title{Extract captured content from a WARC archive}
+\title{Extract Captured Content from a WARC Archive}
 \usage{
 extract_warc_content(
   file,
@@ -20,30 +20,15 @@ A data frame describing the extracted resources,
 including their original record identifiers, target URIs,
 capture dates, media types, paths and byte lengths.
 Multiple records may refer to the same materialised file.
-
-A data frame describing the extracted resources,
-including their original record identifiers, target URIs,
-capture dates, media types, paths and byte lengths.
-Multiple records may refer to the same materialised file.
 }
 \description{
-Materialise captured response payloads and directly archived
+Materialises captured response payloads and directly archived
 resources without modifying their archived byte sequences.
 }
 \details{
 Supports uncompressed and gzip-compressed WARC archives.
 Extracted resources are arranged according to their target URIs
 and resource categories.
-
-Repeated captures with identical target URIs and payload
-bytes are materialised only once.
-Each source record retains a separate inventory entry.
-Conflicting extraction paths are resolved by appending
-the source record position to the filename.
-
-Revisit resolution, segmented records, transfer decoding
-and extraction provenance are not currently supported.
-Extraction does not establish payload fixity.
 
 Repeated captures with identical target URIs and payload
 bytes are materialised only once.
@@ -81,40 +66,11 @@ resources[grepl("^errors/", resources$relative_path), ]
 
 # Remove temporary extraction directories.
 unlink(c(destination, content_dir), recursive = TRUE)
-Extract captured content from a WARC archive
 
-Materialise captured response payloads and directly archived
-resources without modifying their archived byte sequences.
-
-Supports uncompressed and gzip-compressed WARC archives.
-Extracted resources are arranged according to their target URIs
-and resource categories.
-
-file <- warc_example("delini-minimal.wacz")
-destination <- extract_wacz(file)
-warc_file <- file.path(destination, "archive", "data.warc.gz")
-
-# Recover captured content.
-content_dir <- tempfile("warc-content-")
-resources <- extract_warc_content(
-  warc_file,
-  destination = content_dir
-)
-
-# Examine the recovered resources.
-resources[, c("relative_path", "media_type", "bytes")]
-
-# Examine the recovered photographic representations.
-resources[resources$media_type == "image/jpeg", ]
-
-# Examine captured HTTP errors.
-resources[grepl("^errors/", resources$relative_path), ]
-
-# Remove temporary extraction directories.
-unlink(c(destination, content_dir), recursive = TRUE)
 }
 \seealso{
 \code{\link[=extract_wacz]{extract_wacz()}} for materialising WACZ package constituents,
-\code{\link[=observe_warc]{observe_warc()}} for observing WARC record headers, and
-\code{\link[=extract_warc_metadata]{extract_warc_metadata()}} for extracting archival information.
+\code{\link[=observe_warc]{observe_warc()}} for observing WARC record headers,
+\code{\link[=extract_warc_metadata]{extract_warc_metadata()}} for extracting archival information,
+and \code{\link[=verify_warc]{verify_warc()}} for verifying declared digests.
 }
