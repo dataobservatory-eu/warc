@@ -36,3 +36,52 @@ archive <- write_warc(
   resources = resources,
   description = "Dēliņi minimal local resource packaging"
 )
+
+
+inspect_archive(archive)
+
+observation <- observe_warc(archive)
+length(observation$records)
+
+verification <- verify_warc(archive)
+verification
+
+recovered <- extract_warc_content(
+  archive,
+  destination = tempfile("delini-recovered-", tmpdir = "temp")
+)
+
+comparison <- merge(
+  resources,
+  recovered,
+  by = "target_uri",
+  all = TRUE,
+  suffixes = c("_original", "_recovered")
+)
+
+sha256 <- function(paths) {
+  vapply(paths, function(path) {
+    if (is.na(path) || !file.exists(path)) {
+      return(NA_character_)
+    }
+
+    digest::digest(path, algo = "sha256", file = TRUE)
+  }, character(1))
+}
+
+comparison$original_hash <- sha256(comparison$file)
+comparison$recovered_hash <- sha256(comparison$path)
+
+comparison$identical <- with(
+  comparison,
+  original_hash == recovered_hash
+)
+
+comparison[, c(
+  "target_uri", "bytes", "identical"
+)]
+
+stopifnot(
+  nrow(comparison) == nrow(resources),
+  all(comparison$identical)
+)

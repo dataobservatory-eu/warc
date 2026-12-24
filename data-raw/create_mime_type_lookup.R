@@ -78,80 +78,82 @@ media_types <- extension_assertions |>
   )
 
 
-# 5. Diagnostics ----------------------------------------------------------
+# 5. Curated reconciliation -----------------------------------------------
 
-# Conflicting extension mappings
-conflicts <- extension_assertions |>
-  group_by(extension) |>
-  filter(n_distinct(media_type) > 1L) |>
-  ungroup()
-
-# Media types without matching IANA registrations
-unregistered <- media_types |>
-  filter(!iana_registered)
-
-# IANA coverage by source
-iana_coverage <- iana |>
-  mutate(
-    in_mime = media_type %in% mime_map$media_type,
-    in_debian = media_type %in% unix_map$media_type,
-    in_either = in_mime | in_debian
-  ) |>
-  group_by(category) |>
-  summarise(
-    registered = n(),
-    mime = sum(in_mime),
-    debian = sum(in_debian),
-    combined = sum(in_either),
-    coverage = round(100 * mean(in_either), 1),
-    .groups = "drop"
-  )
-
-write.csv(iana_coverage, "iana_coverage.csv", row.names = F)
-
-write.csv(conflicts, "conflicts.csv", row.names = F)
-write.csv(media_types, "media_types.csv", row.names = F)
-
-# 6. Operational lookup table --------------------------------------------
-
-media_type_lookup <- media_types |>
+extension_assertions <- extension_assertions |>
   mutate(extension = tolower(extension)) |>
+  distinct()
+
+curated <- read.csv(
+  here::here(
+    "data-raw", "media_types",
+    "media_type_review_curated.csv"
+  ),
+  stringsAsFactors = FALSE
+)
+
+stopifnot(
+  !anyDuplicated(curated$extension),
+  !anyNA(curated$preferred),
+  all(nzchar(curated$preferred)),
+  !anyNA(curated$rationale),
+  all(nzchar(curated$rationale))
+)
+
+media_type_lookup <- extension_assertions |>
   group_by(extension) |>
   summarise(
     candidates = n_distinct(media_type),
-    media_type = if (candidates == 1L) {
-      first(media_type)
-    } else {
-      "application/octet-stream"
-    },
+    media_type = first(media_type),
     .groups = "drop"
+  ) |>
+  left_join(
+    select(curated, extension, preferred, rationale),
+    by = "extension"
+  ) |>
+  mutate(
+    media_type = case_when(
+      !is.na(preferred) ~ preferred,
+      candidates == 1L ~ media_type,
+      TRUE ~ NA_character_
+    ),
+    iana_registered = media_type %in% iana$media_type
+  ) |>
+  select(-preferred)
+
+mapping_sources <- extension_assertions |>
+  group_by(extension, media_type) |>
+  summarise(
+    source = paste(sort(unique(source)), collapse = "; "),
+    .groups = "drop"
+  )
+
+media_type_lookup <- media_type_lookup |>
+  left_join(
+    mapping_sources,
+    by = c("extension", "media_type")
+  ) |>
+  mutate(
+    source = coalesce(source, "curation")
+  ) |>
+  select(
+    extension, media_type, candidates,
+    iana_registered, source, rationale
   ) |>
   arrange(extension)
 
-
 stopifnot(
   !anyDuplicated(media_type_lookup$extension),
-  !anyNA(media_type_lookup$extension),
-  !anyNA(media_type_lookup$media_type),
-  all(nzchar(media_type_lookup$extension))
+  !anyNA(media_type_lookup$media_type)
 )
 
-table(media_type_lookup$candidates)
+# 6. Public package data --------------------------------------------------
 
-media_type_review <- extension_assertions |>
-  group_by(extension) |>
-  summarise(
-    candidates = n_distinct(media_type),
-    alternatives = paste(
-      sort(unique(media_type)),
-      collapse = "; "
-    ),
-    .groups = "drop"
-  ) |>
-  filter(candidates > 1L) |>
-  mutate(
-    preferred = NA_character_,
-    rationale = NA_character_
-  )
+media_type_lookup <- as.data.frame(media_type_lookup)
 
-write.csv(media_type_review, "media_type_review.csv", row.names=F)
+usethis::use_data(
+  media_type_lookup,
+  internal = FALSE,
+  overwrite = TRUE
+)
+

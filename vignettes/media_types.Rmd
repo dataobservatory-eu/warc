@@ -1,0 +1,110 @@
+---
+title: "Media Types and File Format Identification"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Media Types and File Format Identification}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+## Media types in web archives
+
+The WARC format uses media types to describe the content
+of record blocks. When packaging local research resources,
+however, a media type may not have been supplied by the
+creator or the originating information system.
+
+The `warc` package therefore provides a convenience
+mechanism for inferring media types from filename
+extensions. This is not a mechanism for authoritative
+file format identification.
+
+## Sources of media type information
+
+We investigated three complementary sources:
+
+- The media type dictionary distributed with the R
+  package `mime`.
+- The `mime.types` dictionary maintained by Debian.
+- The media type registries maintained by the Internet
+  Assigned Numbers Authority (IANA).
+
+The first two associate filename extensions with media
+types. IANA provides an authoritative registration
+reference, but its registry tables do not systematically
+associate media types with filename extensions.
+
+These sources therefore provide different kinds of
+evidence.
+
+## Differences between the dictionaries
+
+Our comparison identified 143 extension mappings in
+the application category of the `mime` dictionary
+without corresponding entries in the downloaded IANA
+registry.
+
+Conversely, 1,426 of the 2,394 downloaded IANA registry
+entries were not represented in the `mime` dictionary.
+
+These differences do not necessarily indicate errors.
+Historical conventions, specialised network protocols,
+obsolete terminology and proprietary formats contribute
+to the differences between the sources.
+
+## Ambiguous filename extensions
+
+A filename extension does not uniquely identify a file
+format. For example, the extension `.exe` is conventionally
+associated with executable programs, but does not
+distinguish between historical DOS executable formats
+and contemporary Windows Portable Executable formats.
+
+Similarly, `.pdb` can refer to structural biology data
+or Palm database files.
+
+Such disagreements cannot always be resolved by
+preferring a registered media type or a more recent
+dictionary.
+
+## Curated inference
+
+The package combines the two extension dictionaries
+and retains their source attribution in the data
+preparation workflow.
+
+Disagreements are reviewed individually. Where appropriate,
+we prefer contemporary terminology or a default relevant
+to reproducible research. Where no satisfactory default
+can be established, we use `application/octet-stream`.
+
+The curation decisions and their rationales are retained
+in a separate, version-controlled review table.
+
+The resulting dictionary is distributed as internal
+package data, without introducing an additional runtime
+dependency.
+
+## Limitations
+
+An inferred media type is not an authoritative
+identification of the encoding format of a resource.
+
+Users can supply explicit media types when preparing
+resources for archival packaging. Such declarations
+take precedence over extension-based inference.
+
+More authoritative identification may require file
+signatures, structural inspection or specialised
+format registries such as PRONOM.
+
+Successful preservation of a resource should not
+depend on successful identification of its format.
+
+## Sources
+
+- [IANA Media Types](https://www.iana.org/assignments/media-types/)
+- [Debian media-types](https://salsa.debian.org/debian/media-types)
+- [The mime R package](https://cran.r-project.org/package=mime)
+- [PRONOM](https://www.nationalarchives.gov.uk/PRONOM/)
+- [WARC 1.1 specification](https://iipc.github.io/warc-specifications/specifications/warc-format/warc-1.1-annotated/)

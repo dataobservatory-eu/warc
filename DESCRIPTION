@@ -37,3 +37,6 @@ Suggests:
 Remotes:
     dataobservatory-eu/ntriples
 VignetteBuilder: knitr
+Depends: 
+    R (>= 3.5)
+LazyData: true
