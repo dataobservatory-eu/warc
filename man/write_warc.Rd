@@ -9,15 +9,18 @@ write_warc(
   resources,
   description = NULL,
   record_date = Sys.time(),
-  warcinfo_id = NULL
+  warcinfo_id = NULL,
+  identifier = NULL
 )
 }
 \arguments{
 \item{file}{The destination archive path.}
 
-\item{resources}{A data.frame with required columns
-\code{file}, \code{target_uri} and \code{media_type}. Optional columns
-are \code{record_type}, \code{record_id} and \code{refers_to}.}
+\item{resources}{A reviewed collection manifest created by
+\code{\link[=create_warc_manifest]{create_warc_manifest()}}, or a technical data frame with required
+columns \code{file}, \code{target_uri} and \code{media_type}.
+Optional technical columns are \code{record_type}, \code{record_id}
+and \code{refers_to}.}
 
 \item{description}{Optional archive description.}
 
@@ -26,6 +29,10 @@ Defaults to the current time.}
 
 \item{warcinfo_id}{Optional absolute URI identifying
 the archive information record.}
+
+\item{identifier}{The existing collection identifier as an
+absolute IRI. Required when packaging information package
+assembly metadata.}
 }
 \value{
 Invisibly, the absolute path of the written archive.
