@@ -1,0 +1,31 @@
+extension,candidates,alternatives,preferred,rationale
+art,2,image/x-jg; message/rfc822,application/octet-stream,Image versus message; retain generic fallback.
+asn,2,chemical/x-ncbi-asn1; chemical/x-ncbi-asn1-spec,application/octet-stream,Different ASN.1 representations; retain generic fallback.
+aso,2,application/vnd.accpac.simply.aso; chemical/x-ncbi-asn1-binary,application/octet-stream,Accounting versus scientific data; retain generic fallback.
+bpd,2,application/vnd.fints; application/vnd.hbci,application/vnd.fints,Prefer FinTS terminology over historical HBCI convention.
+cif,2,application/vnd.multiad.creator.cif; chemical/x-cif,chemical/x-cif,Research-oriented default for crystallographic data; alternative format remains possible.
+cml,2,application/cellml+xml; chemical/x-cml,chemical/x-cml,Research-oriented default for chemical markup; alternative format remains possible.
+cpt,2,application/mac-compactpro; image/x-corelphotopaint,application/octet-stream,Compressed archive versus image; retain generic fallback.
+dll,2,application/vnd.microsoft.portable-executable; application/x-msdos-program,application/vnd.microsoft.portable-executable,Contemporary Windows executable convention; historical formats may differ.
+exe,2,application/vnd.microsoft.portable-executable; application/x-msdos-program,application/vnd.microsoft.portable-executable,Contemporary Windows executable convention; historical formats may differ.
+gsm,2,audio/x-gsm; model/vnd.gdl,audio/x-gsm,Research-oriented default for GSM audio; alternative format remains possible.
+hbc,2,application/vnd.fints; application/vnd.hbci,application/vnd.fints,Prefer FinTS terminology over historical HBCI convention.
+hbci,2,application/vnd.fints; application/vnd.hbci,application/vnd.fints,Prefer FinTS terminology over historical HBCI convention.
+hdf,2,application/vnd.hdfgroup.hdf4; application/x-hdf,application/vnd.hdfgroup.hdf4,Prefer specific HDF4 convention; actual format requires verification.
+hif,2,image/avif; image/heif,application/octet-stream,AVIF versus HEIF; retain generic fallback.
+imscc,2,application/vnd.ims.imsccv1p1; application/vnd.ims.imsccv1p3,application/octet-stream,Version-specific media types; retain generic fallback.
+kom,2,application/vnd.fints; application/vnd.hbci,application/vnd.fints,Prefer FinTS terminology over historical HBCI convention.
+mkv,2,video/matroska; video/x-matroska,video/matroska,Prefer contemporary Matroska media type.
+mpc,2,application/vnd.mophun.certificate; chemical/x-mopac-input,application/octet-stream,Certificate versus scientific input; retain generic fallback.
+org,2,application/vnd.lotus-organizer; text/org,text/org,Research-oriented default for Org-mode text; alternative format remains possible.
+pbd,2,application/vnd.powerbuilder6; application/vnd.powerbuilder75,application/octet-stream,Version-specific PowerBuilder formats; retain generic fallback.
+pdb,2,application/vnd.palm; chemical/x-pdb,chemical/x-pdb,Research-oriented default for structural biology; alternative format remains possible.
+pkd,2,application/vnd.fints; application/vnd.hbci,application/vnd.fints,Prefer FinTS terminology over historical HBCI convention.
+sce,2,application/vnd.etsi.asic-e+zip; application/x-scilab,application/x-scilab,Research-oriented default for Scilab scripts; alternative format remains possible.
+sdf,2,application/vnd.kinar; chemical/x-mdl-sdfile,chemical/x-mdl-sdfile,Research-oriented default for chemical structure data; alternative format remains possible.
+sid,2,application/yang-sid+json; audio/prs.sid,application/octet-stream,Audio versus YANG data; retain generic fallback.
+texi,2,application/texinfo; application/x-texinfo,application/texinfo,Prefer contemporary Texinfo terminology.
+upa,2,application/vnd.fints; application/vnd.hbci,application/vnd.fints,Prefer FinTS terminology over historical HBCI convention.
+xbd,2,application/vnd.fujifilm.fb.docuworks.binder; application/vnd.fujixerox.docuworks.binder,application/vnd.fujifilm.fb.docuworks.binder,Prefer contemporary DocuWorks vendor terminology.
+xct,2,application/vnd.fujifilm.fb.docuworks.container; application/vnd.fujixerox.docuworks.container,application/vnd.fujifilm.fb.docuworks.container,Prefer contemporary DocuWorks vendor terminology.
+xdw,2,application/vnd.fujifilm.fb.docuworks; application/vnd.fujixerox.docuworks,application/vnd.fujifilm.fb.docuworks,Prefer contemporary DocuWorks vendor terminology.
