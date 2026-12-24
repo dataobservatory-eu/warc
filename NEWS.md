@@ -1,17 +1,36 @@
+
 # warc 0.1.3
 
 ## Archival writing and collection preparation
 
-- Introduce `write_warc()` for creating WARC 1.1 archives
-  containing warcinfo, resource and metadata records.
+- Introduce `write_warc()` for creating uncompressed WARC 1.1
+  archives containing warcinfo, resource and metadata records.
 - Add `create_warc_manifest()` for preparing editable resource
   manifests from curated collection directories.
 - Support manual, path-based, namespace-based and UUID-based
   resource identification.
-- Separate resource identification from technical WARC record
-  identification and local storage arrangements.
+- Separate documentary resource identification from technical
+  WARC record identification and local storage arrangements.
+- Support direct packaging of reviewed collection manifests.
 - Bundle the original Dēliņi minimal collection files for
   reproducible archival writing examples.
+
+## Information package assembly
+
+- Add `create_inventory()` for describing identified resources
+  and their media types in N-Triples.
+- Add `create_description()` for collection-level descriptions,
+  resource membership and bibliographic agent associations.
+- Add `create_provenance()` for documenting packaging activities,
+  responsible agents and observed software versions.
+- Support ORCID and ROR identifiers supplied through R person
+  objects, bibliographic roles and RiC-O holder relationships.
+- Introduce the reserved `warc_metadata_assembly/` directory
+  for preparing information package metadata.
+- Include inventory, description, provenance and optional
+  curator-supplied rights metadata as WARC metadata records.
+- Finalise packaging provenance while preserving the original
+  activity identifier and start timestamp.
 
 ## Media types
 
@@ -24,15 +43,21 @@
 - Add `inspect_archive()` for vectorised archive inspection.
 - Add `list_archives()` for identifying constituent WARC archives.
 - Introduce the experimental format-independent
-  `extract_content()` interface.
+  `extract_content()` interface, pending full implementation.
 
 ## Documentation and testing
 
-- Add the *Preparing Collections and Identifying Resources*
-  vignette.
+- Add the Preparing Collections and Identifying Resources vignette.
 - Document media type inference and the curated lookup dataset.
-- Extend automated tests for archival writing, collection
-  preparation and resource identification.
+- Extend automated tests for collection preparation, resource
+  identification, metadata assembly and archival writing.
+- Test byte-preserving archival round trips using the bundled
+  Dēliņi minimal collection.
+- Test embedded metadata integrity, provenance continuity,
+  destination protection and failed packaging operations.
+- Isolate filesystem-writing examples and tests from bundled
+  reference collections.
+
 
 # warc 0.1.2
 
