@@ -279,13 +279,13 @@ knitr::include_graphics(
 )
 ```
 
-```{r show-photograph, echo=FALSE, out.width="50%"}
-knitr::include_graphics("../man/figures/farmhouse.jpg")
-```
+The following illustration shows the original photograph
+included in the package's reference collection.
+
+![Dēliņi farmhouse, Latvia.](figures/farmhouse.jpg){width=50%}
 
 The recovery process does not require access to the
-original website. (The example image included in this R package is 
-deliberately small, hence the low resolution of the displayed image.)
+original website. (The example image included in this R package has a low resolution to keep the installed package size small, a warc file can include any image size and resolution.)
 
 For an explanation of the relationship between archived
 content and recovered files, see
