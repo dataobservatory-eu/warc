@@ -1,27 +1,6 @@
 ---
 title: "Preparing Collections and Identifying Resources"
 output: rmarkdown::html_vignette
-vignette: >
-  %\VignetteIndexEntry{Preparing Collections and Identifying Resources}
-  %\VignetteEngine{knitr::rmarkdown}
-  %\VignetteEncoding{UTF-8}
----
-
-```{r, include = FALSE}
-knitr::opts_chunk$set(
-  collapse = TRUE,
-  comment = "#>"
-)
-```
-
-```{r setup}
-library(warc)
-```
-
-
----
-title: "Preparing Collections and Identifying Resources"
-output: rmarkdown::html_vignette
 bibliography: references.bib
 vignette: >
   %\VignetteIndexEntry{Preparing Collections and Identifying Resources}
@@ -29,7 +8,7 @@ vignette: >
   %\VignetteEncoding{UTF-8}
 ---
 
-```{r setup, include=FALSE} id="k83j2m"
+```{r setup, include=FALSE}
 knitr::opts_chunk$set(
   collapse = TRUE,
   comment = "#>"
@@ -39,32 +18,20 @@ library(warc)
 
 ## Archiving as a curatorial activity
 
-The preparation of an archival information package
-begins with the selection, arrangement and identification
-of resources. These are curatorial activities that
-precede technical packaging.
+The preparation of an archival information package begins with the selection, arrangement and identification of resources. These are curatorial activities that precede technical packaging.
 
-Archival description recognises the importance of
-preserving records together with their relationships
-and contexts of creation and use
+Archival description recognises the importance of preserving records together with their relationships and contexts of creation and use
 [@ricfad2023; @riccm2023].
 
-The `warc` package supports a directory-based preparation
-workflow in which the curator explicitly selects and
-arranges resources before creating an archival package.
+The `warc` package supports a directory-based preparation workflow in which the curator explicitly selects and arranges resources before creating an archival package.
 
-This workflow separates curatorial decisions from
-technical packaging and can therefore support information
-packaging approaches other than WARC, including those
-developed within the OAIS framework [@oais2024].
+While we could have worked with arbitrary file manifest, we decided to implement a directory-based workflow to encourage the separation of curatorial decisions from technical packaging. With larger archives, a thorough review of the planned packaging's contents should have its own work space and the files should be explored outside R. This approach can support information packaging approaches other than WARC, including those developed within the broader Open Archival Information System (OAIS) standard framework [@oais2024].
 
 ## Preparing a collection
 
-We demonstrate the preparation workflow using the original
-files of the minimal Dēliņi collection distributed with
-the package.
+We demonstrate the preparation workflow using the original files of the minimal Dēliņi collection distributed with the package.
 
-```{r collection} id="j7k2pz"
+```{r collection}
 collection_root <- warc_example("delini-minimal")
 
 manifest <- create_warc_manifest(collection_root)
@@ -72,8 +39,7 @@ manifest <- create_warc_manifest(collection_root)
 manifest
 ```
 
-The manifest is an ordinary, editable data frame
-containing four variables.
+The manifest is an ordinary, editable data frame containing four variables.
 
 | Variable | Description |
 |---|---|
@@ -82,76 +48,48 @@ containing four variables.
 | `media_type` | Inferred media type. |
 | `identifier` | Resource identifier. |
 
-The filename extension is an observation about the
-selected file. The media type is an interpretation
-based on that observation and may be corrected by
-the curator.
+The filename extension is an observation about the selected file. The media type is an interpretation based on that observation and may be corrected by the curator. Working with filename extensions with larger web archives can be difficult, because file extensions are not standardised. We dedicated the [Media Types and File Format Identification](media_types.html) vignette to this topic; see `vignette("media-types", package = "warc")`.
 
-The identifier is a separate referential decision.
-It is not necessarily derived from either the
-filename or the media type.
-
-For further information about media type inference,
-see `vignette("media-types", package = "warc")`.
+The identifier is a separate referential decision. It is not necessarily derived from either the filename or the media type. Just think about a document that has a separate DOI identifier: you may prefer to use that instead of a filename.
 
 ## Preserving the curatorial arrangement
 
-The local directory structure provides a simple
-mechanism for expressing the arrangement of a
-collection.
+The local directory structure provides a simple mechanism for expressing the arrangement of a collection.
 
 Three complementary concepts are used:
 
 - `collection_root`: the local directory containing
   the curated resources;
-- `rel_root`: the portable name of the collection
-  directory;
+- `rel_root`: the portable name of the collection directory;
 - `rel_path`: the position of each constituent
   file within that directory.
 
-```{r collection-context} id="n5v8rl"
+```{r collection-context}
 attr(manifest, "collection_root")
 attr(manifest, "rel_root")
 manifest$rel_path
 ```
 
-The collection root is operational information
-required to access the selected files.
+The *collection root* is operational information required to access the selected files.
 
-The relative root and relative paths provide the
-information needed to reconstruct the directory
-arrangement without relying on the original
+The *relative root* and *relative paths* provide the information needed to reconstruct the directory arrangement without relying on the original
 storage environment.
 
-The collection-level information is retained as
-attributes rather than repeated in every row of
-the manifest.
+The collection-level information is retained as attributes rather than repeated in every row of the manifest.
 
-This directory arrangement does not necessarily
-represent all intellectual relationships among
-the resources. Richer archival descriptions may
-express relationships independently of their
+This directory arrangement does not necessarily represent all intellectual relationships among the resources. Richer archival descriptions may express relationships independently of their
 physical or digital arrangement.
 
-The distinction between records and their
-instantiations in Records in Contexts provides
-a conceptual foundation for separating resource
-identity from its representation and storage
-location [@riccm2023; @rico2025].
+The distinction between records and their instantiations in Records in Contexts provides a conceptual foundation for separating resource
+identity from its representation and storage location [@riccm2023; @rico2025].
 
 ## Identifying resources
 
-Resource identification and identifier allocation
-are related but distinct activities.
+Resource identification and identifier allocation are related but distinct activities.
 
-Identification establishes which resource is being
-described. Identifier allocation assigns a reference
-to that resource.
+Identification establishes which resource is being described. Identifier allocation assigns a reference to that resource.
 
-An existing resource may already have one or more
-identifiers. Whenever appropriate, these identifiers
-should be reused rather than replaced with newly
-generated ones.
+An existing resource may already have one or more identifiers. Whenever appropriate, these identifiers should be reused rather than replaced with newly generated ones.
 
 The package supports four preparation strategies:
 
@@ -162,39 +100,30 @@ The package supports four preparation strategies:
 | Namespace-based | Curator-defined local identifiers. |
 | UUID-based | Resources requiring newly allocated identifiers. |
 
-These strategies concern resource identifiers,
-not technical WARC record identifiers.
+These strategies concern resource identifiers, not technical WARC record identifiers.
 
-The WARC format distinguishes the identifier of an
-individual archival record (`WARC-Record-ID`) from
-the identifier of its target resource
+The WARC format distinguishes the identifier of an individual archival record (`WARC-Record-ID`) from the identifier of its target resource
 (`WARC-Target-URI`) [@warc2017].
 
-Successive archival records may refer to the same
-resource while retaining distinct record identifiers.
+Successive archival records may refer to the same resource while retaining distinct record identifiers.
 
 ## Manual identification
 
 Manual identification is the default strategy.
 
-```{r manual} id="c3q9mw"
+```{r manual}
 manual_manifest <- create_warc_manifest(collection_root)
 
 manual_manifest$identifier
 ```
 
-The identifiers remain unassigned until the curator
-supplies them.
+The identifiers remain unassigned until the curator supplies them.
 
-Manual identification is particularly appropriate
-when resources originate from different information
-systems or have already received identifiers through
-different registration mechanisms.
+Manual identification is particularly appropriate when resources originate from different information systems or have already received identifiers through different registration mechanisms.
 
-For example, the curator may reuse an established
-resource address:
+For example, the curator may reuse an established resource address:
 
-```{r manual-assignment} id="v4t6jk"
+```{r manual-assignment}
 manual_manifest$identifier[
   manual_manifest$rel_path == "about.html"
 ] <- paste0(
@@ -205,20 +134,16 @@ manual_manifest$identifier[
 manual_manifest
 ```
 
-A manually prepared manifest may contain HTTP URIs,
-DOIs, ARKs, UUID URNs or other appropriate identifiers
-expressed as absolute URIs.
+A manually prepared manifest may contain HTTP URIs, DOIs, ARKs, UUID URNs or other appropriate identifiers expressed as absolute URIs.
 
 ## Path-based identification
 
-A collection may reproduce the publication structure
-of a website or another hierarchically organised
-information system.
+A collection may reproduce the publication structure of a website or another hierarchically organised information system.
 
 In such cases, the relative paths can be combined
 with a common URI prefix.
 
-```{r prefix} id="f2r7xh"
+```{r prefix}
 web_manifest <- create_warc_manifest(
   collection_root,
   prefix = "https://demo.reprex.nl/collections/delini-minimal/"
@@ -227,35 +152,21 @@ web_manifest <- create_warc_manifest(
 web_manifest
 ```
 
-The relative paths, including filename extensions,
-are retained in the resulting identifiers.
+The relative paths, including filename extensions, are retained in the resulting identifiers.
 
-This approach is particularly useful when the
-publication addresses of the resources are already
-established and the local directory arrangement
-corresponds to their publication structure.
+This approach is particularly useful when the publication addresses of the resources are already established and the local directory arrangement corresponds to their publication structure.
 
-The prefix must be supplied by the curator as an
-absolute URI prefix ending in a slash.
+The prefix must be supplied by the curator as an absolute URI prefix ending in a slash.
 
-The construction of a URI does not establish that
-the corresponding resource is available at that
-address. The curator remains responsible for
-confirming the correspondence.
+The construction of a URI does not establish that the corresponding resource is available at that address. The curator remains responsible for confirming the correspondence.
 
 ## Namespace-based identification
 
-Resource identity need not depend on filenames,
-representation formats or directory arrangements.
+Resource identity need not depend on filenames, representation formats or directory arrangements. A curator may instead establish a namespace and assign meaningful local identifiers.
 
-A curator may instead establish a namespace and
-assign meaningful local identifiers.
+URI fragments provide one possible mechanism for expressing identifiers within a shared namespace [@rfc3986].
 
-URI fragments provide one possible mechanism for
-expressing identifiers within a shared namespace
-[@rfc3986].
-
-```{r namespace} id="k6y3wb"
+```{r namespace}
 named_manifest <- create_warc_manifest(
   collection_root,
   namespace = "https://id.reprex.nl/delini-minimal#"
@@ -264,13 +175,11 @@ named_manifest <- create_warc_manifest(
 attr(named_manifest, "namespace")
 ```
 
-The namespace is retained as collection-level
-context, while the resource identifiers remain
-unassigned.
+The namespace is retained as collection-level context, while the resource identifiers remain unassigned.
 
 The curator can then explicitly assign local names.
 
-```{r local-identifiers} id="m8a2ct"
+```{r local-identifiers}
 local_names <- c(
   "about.html" = "about",
   "assets/farmhouse.jpg" = "farmhouse",
@@ -286,26 +195,17 @@ named_manifest$identifier <- paste0(
 named_manifest
 ```
 
-The local names are not automatically derived from
-filenames. They reflect the curator's identification
-decisions.
+The local names are not automatically derived from filenames. They reflect the curator's identification decisions.
 
-This distinction is important when different files
-represent the same intellectual resource, or when
-similar filenames refer to different resources.
+This distinction is important when different files represent the same intellectual resource, or when similar filenames refer to different resources.
 
-The namespace used here is illustrative. Constructing
-a URI does not establish a persistent identifier
-service, a registration policy or a dereferencing
-mechanism.
+The namespace used here is illustrative. Constructing a URI does not establish a persistent identifier service, a registration policy or a dereferencing mechanism, which are required for an identifier to work globally on the Internet.
 
 ## UUID-based identification
 
-When resources do not have established identifiers
-and no suitable namespace is available, universally
-unique identifiers may be allocated [@rfc9562].
+When resources do not have established identifiers and no suitable namespace is available, universally unique identifiers may be allocated [@rfc9562].
 
-```{r uuid} id="p4x7nf"
+```{r uuid}
 uuid_manifest <- create_warc_manifest(
   collection_root,
   uuid = TRUE
@@ -314,23 +214,15 @@ uuid_manifest <- create_warc_manifest(
 uuid_manifest
 ```
 
-UUID URNs provide identifiers that are independent
-of filenames, directory arrangements and storage
-locations.
+UUID URNs provide identifiers that are independent of filenames, directory arrangements and storage locations.
 
-However, allocating a UUID does not establish that
-a resource has not previously been identified.
+However, allocating a UUID does not establish that a resource has not previously been identified. Repeatedly generating UUIDs for the same resources may create unnecessary parallel identifiers.
 
-Repeatedly generating UUIDs for the same resources
-may create unnecessary parallel identifiers.
-
-The resulting manifest should therefore be retained
-and reused in subsequent archival operations.
+The resulting manifest should therefore be retained and reused in subsequent archival operations.
 
 ## Reviewing the manifest
 
-Manifest preparation provides an opportunity for
-human review before technical packaging.
+Manifest preparation provides an opportunity for human review before technical packaging.
 
 The curator should confirm that:
 
@@ -341,7 +233,7 @@ The curator should confirm that:
 - newly allocated identifiers are appropriate;
 - no required resource identifiers remain unassigned.
 
-```{r review} id="w9d3ls"
+```{r review}
 stopifnot(
   !anyNA(web_manifest$identifier),
   all(nzchar(web_manifest$identifier)),
@@ -363,7 +255,7 @@ CSV does not preserve R object attributes.
 An R-native representation can retain the complete
 manifest, including its attributes.
 
-```{r save-manifest} id="b5j8sq"
+```{r save-manifest}
 manifest_file <- tempfile(fileext = ".rds")
 
 saveRDS(web_manifest, manifest_file)
@@ -375,9 +267,7 @@ identical(web_manifest, reviewed_manifest)
 unlink(manifest_file)
 ```
 
-When transferring a manifest to another storage
-environment, the operational collection root may
-need to be updated.
+When transferring a manifest to another storage environment, the operational collection root may need to be updated.
 
 The relative root, relative paths and resource
 identifiers need not change solely because the
@@ -388,15 +278,10 @@ files have been relocated.
 The reviewed manifest establishes the operational
 basis for archival packaging.
 
-The selection, arrangement and identification of
-resources are distinct from the allocation of
-technical WARC record identifiers, the calculation
-of fixity information and the recording of packaging
+The selection, arrangement and identification of resources are distinct from the allocation of technical WARC record identifiers, the calculation of fixity information and the recording of packaging
 provenance.
 
-This separation allows the curatorial decisions
-to be reviewed and retained independently of the
-eventual packaging format.
+This separation allows the curatorial decisions to be reviewed and retained independently of the eventual packaging format.
 
 The directory-based manifest is an application-level
 preparation convention of the `warc` package rather
