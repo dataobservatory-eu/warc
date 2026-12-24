@@ -46,7 +46,7 @@ validate_provenance_parameters <- function(
       stop("Invalid activity end time.", call. = FALSE)
     }
 
-    if (ended_at < started_at) {
+    if (as.numeric(ended_at) < as.numeric(started_at)) {
       stop("The activity cannot end before it starts.",
         call. = FALSE
       )
