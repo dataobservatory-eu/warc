@@ -12,7 +12,7 @@ create_description(
   curator = NULL,
   publisher = NULL,
   held_by = NULL,
-  year = NULL,
+  year = format(Sys.Date(), "\%Y"),
   manifest = NULL
 )
 }

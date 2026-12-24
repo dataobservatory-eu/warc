@@ -60,10 +60,9 @@ create_description <- function(
   curator = NULL,
   publisher = NULL,
   held_by = NULL,
-  year = NULL,
+  year = format(Sys.Date(), "%Y"),
   manifest = NULL
 ) {
-
   validate_description_parameters(
     identifier = identifier,
     title = title,
@@ -75,8 +74,6 @@ create_description <- function(
     curator = curator,
     held_by = held_by
   )
-
-  if (is.null(year)||is.na(year)) year <- format(Sys.Date(), "%Y")
 
   subject <- iri(identifier)
 
