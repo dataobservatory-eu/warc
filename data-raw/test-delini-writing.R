@@ -31,7 +31,8 @@ dir.create("temp", showWarnings = FALSE)
 
 archive <- write_warc(
   file = tempfile(
-    "delini-minimal-", tmpdir = "temp", fileext = ".warc"
+    "delini-minimal-",
+    tmpdir = "temp", fileext = ".warc"
   ),
   resources = resources,
   description = "Dēliņi minimal local resource packaging"

@@ -180,4 +180,3 @@ usethis::use_data(
   internal = FALSE,
   overwrite = TRUE
 )
-
