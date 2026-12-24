@@ -4,9 +4,13 @@
 #' into an uncompressed WARC 1.1 archive.
 #'
 #' @param file The destination archive path.
-#' @param resources A data.frame with required columns
-#'   `file`, `target_uri` and `media_type`. Optional columns
-#'   are `record_type`, `record_id` and `refers_to`.
+#' @param identifier The existing collection identifier as an absolute
+#'   IRI. Required when packaging information package assembly metadata.
+#' @param resources A reviewed collection manifest created by
+#'   [create_warc_manifest()], or a technical data frame with required
+#'   columns `file`, `target_uri` and `media_type`.
+#'   Optional technical columns are `record_type`, `record_id`
+#'   and `refers_to`.
 #' @param description Optional archive description.
 #' @param record_date Record creation time as POSIXct.
 #'   Defaults to the current time.
@@ -47,8 +51,11 @@ write_warc <- function(
   resources,
   description = NULL,
   record_date = Sys.time(),
-  warcinfo_id = NULL
+  warcinfo_id = NULL,
+  identifier = NULL
 ) {
+  force(record_date)
+
   if (!is.character(file) ||
     length(file) != 1L ||
     is.na(file) ||
@@ -61,12 +68,72 @@ write_warc <- function(
   }
 
   if (!dir.exists(dirname(file))) {
-    stop("Destination directory does not exist.",
-      call. = FALSE
-    )
+    stop("Destination directory does not exist.", call. = FALSE)
   }
 
-  manifest <- prepare_warc_manifest(resources)
+  # Prepare collection resources and assembly metadata.
+  provenance_file <- NULL
+  staged_provenance <- NULL
+
+  if (!is.null(attr(resources, "collection_root"))) {
+    manifest <- prepare_collection_resources(resources)
+
+    assembly <- file.path(
+      attr(resources, "collection_root"),
+      "warc_metadata_assembly"
+    )
+
+    if (dir.exists(assembly)) {
+      validate_description_parameters(identifier = identifier)
+
+      metadata <- prepare_assembly_resources(resources, identifier)
+
+      # Confirm the existing collection identity.
+      description_file <- metadata$file[
+        basename(metadata$file) == "description.nt"
+      ]
+
+      statements <- readLines(description_file, encoding = "UTF-8")
+
+      collection_statement <- paste0(
+        "<", identifier, "> ",
+        "<http://www.w3.org/1999/02/22-rdf-syntax-ns#type> ",
+        "<https://schema.org/Collection> ."
+      )
+
+      if (!collection_statement %in% statements) {
+        stop("Collection identifier does not match the assembly.",
+          call. = FALSE
+        )
+      }
+
+      provenance_file <- metadata$file[
+        basename(metadata$file) == "provenance.nt"
+      ]
+
+      staged_provenance <- tempfile(
+        "provenance-",
+        fileext = ".nt"
+      )
+
+      on.exit(unlink(staged_provenance), add = TRUE)
+
+      if (!file.copy(provenance_file, staged_provenance)) {
+        stop("Cannot stage assembly provenance.", call. = FALSE)
+      }
+
+      metadata$file[
+        basename(metadata$file) == "provenance.nt"
+      ] <- staged_provenance
+
+      manifest <- rbind(manifest, metadata)
+    }
+  } else {
+    manifest <- resources
+  }
+
+  # Validate the technical writing manifest.
+  manifest <- prepare_warc_manifest(manifest)
   manifest$file <- validate_warc_sources(manifest)
   manifest <- assign_warc_record_ids(manifest)
   validate_warc_references(manifest)
@@ -98,12 +165,14 @@ write_warc <- function(
     record_date = record_date
   )
 
+  # Write the archive.
   con <- base::file(file, open = "wb")
   completed <- FALSE
+  connection_open <- TRUE
 
   on.exit(
     {
-      if (isOpen(con)) {
+      if (connection_open) {
         close(con)
       }
       if (!completed) {
@@ -116,15 +185,45 @@ write_warc <- function(
   write_warc_record(con, headers, block)
 
   for (i in seq_len(nrow(manifest))) {
+    record <- manifest[i, , drop = FALSE]
+    current_date <- record_date
+
+    # Finalise provenance immediately before its inclusion.
+    if (!is.null(staged_provenance) &&
+      i == nrow(manifest)) {
+      current_date <- Sys.time()
+
+      finalise_assembly_provenance(
+        staged_provenance,
+        ended_at = current_date
+      )
+    }
+
     write_warc_manifest_record(
       con = con,
-      record = manifest[i, , drop = FALSE],
-      record_date = record_date,
+      record = record,
+      record_date = current_date,
       warcinfo_id = warcinfo_id
     )
   }
 
   flush(con)
+  close(con)
+  connection_open <- FALSE
+
+  # Persist finalised provenance after successful archive writing.
+  if (!is.null(provenance_file)) {
+    if (!file.copy(
+      staged_provenance,
+      provenance_file,
+      overwrite = TRUE
+    )) {
+      stop("Cannot persist finalised assembly provenance.",
+        call. = FALSE
+      )
+    }
+  }
+
   completed <- TRUE
 
   invisible(normalizePath(
