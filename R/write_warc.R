@@ -4,8 +4,9 @@
 #' into an uncompressed WARC 1.1 archive.
 #'
 #' @param file The destination archive path.
-#' @param identifier The existing collection identifier as an absolute
-#'   IRI. Required when packaging information package assembly metadata.
+#' @param identifier The existing collection identifier as an
+#'   absolute IRI. Required when packaging information package
+#'   assembly metadata.
 #' @param resources A reviewed collection manifest created by
 #'   [create_warc_manifest()], or a technical data frame with required
 #'   columns `file`, `target_uri` and `media_type`.

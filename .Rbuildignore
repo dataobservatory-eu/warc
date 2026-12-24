@@ -8,3 +8,6 @@
 ^LICENSE\.md$
 ^\.github$
 ^temp$
+^LICENSE$
+^codemeta\.json$
+^data-raw$

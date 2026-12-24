@@ -103,3 +103,102 @@ test_that("metadata persistence requires a collection root", {
     "valid collection root"
   )
 })
+
+
+
+# Existing assembly directories -------------------------------------------
+
+test_that("empty assembly directories can be reused", {
+  root <- withr::local_tempdir()
+  writeLines("Example resource", file.path(root, "index.html"))
+
+  manifest <- create_warc_manifest(root, uuid = TRUE)
+  inventory <- create_inventory(manifest, save = FALSE)
+
+  assembly <- file.path(root, "warc_metadata_assembly")
+  dir.create(assembly)
+
+  observed <- initialise_metadata_assembly(
+    manifest,
+    inventory,
+    identifier = "urn:example:collection"
+  )
+
+  expect_identical(
+    observed,
+    normalizePath(assembly, winslash = "/")
+  )
+
+  expect_setequal(
+    list.files(assembly),
+    c("inventory.nt", "description.nt", "provenance.nt")
+  )
+
+  expect_identical(
+    readLines(file.path(assembly, "inventory.nt")),
+    inventory
+  )
+})
+
+
+# Assembly directory creation failure -------------------------------------
+
+test_that("assembly creation fails safely when its path is occupied", {
+  root <- withr::local_tempdir()
+  source <- file.path(root, "index.html")
+  writeLines("Example resource", source)
+
+  manifest <- create_warc_manifest(root, uuid = TRUE)
+  inventory <- create_inventory(manifest, save = FALSE)
+
+  assembly <- file.path(root, "warc_metadata_assembly")
+  writeLines("Existing file", assembly)
+
+  expect_error(
+    suppressWarnings(
+      initialise_metadata_assembly(
+        manifest,
+        inventory,
+        identifier = "urn:example:collection"
+      )
+    ),
+    "Cannot create the metadata assembly directory"
+  )
+
+  expect_false(dir.exists(assembly))
+  expect_identical(readLines(assembly), "Existing file")
+  expect_identical(readLines(source), "Example resource")
+})
+
+
+# Protection of existing metadata -----------------------------------------
+
+test_that("each existing metadata file independently prevents assembly", {
+  root <- withr::local_tempdir()
+  writeLines("Example resource", file.path(root, "index.html"))
+
+  manifest <- create_warc_manifest(root, uuid = TRUE)
+  inventory <- create_inventory(manifest, save = FALSE)
+
+  assembly <- file.path(root, "warc_metadata_assembly")
+  dir.create(assembly)
+
+  for (filename in c(
+    "inventory.nt",
+    "description.nt",
+    "provenance.nt"
+  )) {
+    path <- file.path(assembly, filename)
+    writeLines("Existing metadata", path)
+
+    expect_error(
+      initialise_metadata_assembly(manifest, inventory),
+      "existing metadata assembly"
+    )
+
+    expect_identical(readLines(path), "Existing metadata")
+    expect_identical(list.files(assembly), filename)
+
+    unlink(path)
+  }
+})
