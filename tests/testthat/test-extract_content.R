@@ -69,3 +69,20 @@ test_that("dispatch does not materialise content yet", {
 
   expect_false(dir.exists(destination))
 })
+
+
+test_that("extract_content recovers the minimal WACZ fixture", {
+  result <- extract_content(
+    file = warc_example("delini-minimal.wacz")
+  )
+
+  expect_equal(dim(result), c(9L, 15L))
+
+  expect_equal(sum(result$category == "files"), 4L)
+  expect_equal(sum(result$category == "thumbnails"), 2L)
+  expect_equal(sum(result$category == "views"), 2L)
+  expect_equal(sum(result$category == "errors"), 1L)
+
+  expect_true(all(file.exists(result$full_path)))
+  expect_equal(file.size(result$full_path), result$size)
+})
